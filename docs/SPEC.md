@@ -212,7 +212,7 @@ Semua contoh memakai hari ini = Kamis, 24 Desember 2026. "Belum" berarti terjadw
 
 - Satu catatan per tanggal bangun. Tidur siang tidak dicatat.
 - `durasi = (bangun - tidur + 1440) % 1440`.
-- Mengubah jam per 5 menit lewat tombol. Mengetuk jam membuka pemilih waktu.
+- Mengubah jam per 5 menit dengan menggeser pegangan bulan (mulai tidur) dan matahari (bangun) di lingkaran. Mengetuk jam membuka pemilih waktu. Tombol − dan + di file desain tidak dipakai.
 - Grafik punya rentang 3, 7, dan 30 hari. Malam tanpa catatan dibiarkan kosong dan tidak ikut rata-rata.
 - Sumbu grafik minimal 22.00 sampai 08.00, lalu melebar per 2 jam kalau ada tidur di luar rentang itu.
 - Rata-rata jam melewati tengah malam, jadi hitung sebagai menit sejak pukul 12.00 siang: `mulai = (tidur - 720 + 1440) % 1440`, `selesai = mulai + durasi`. Rata-ratakan keduanya, lalu ubah kembali ke jam.

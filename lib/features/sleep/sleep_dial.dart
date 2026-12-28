@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
@@ -10,6 +11,10 @@ import '../../domain/sleep.dart';
 const _size = 280.0;
 const _center = Offset(_size / 2, _size / 2);
 const _ringRadius = 118.0;
+const _step = 5;
+
+/// Jarak sentuh dari pusat pegangan, lebih lebar dari gambarnya.
+const _touchRadius = 28.0;
 
 // Ikon di pegangan, berpusat di 0,0. Dari `design/sumber/CatatTidur.dc.html`.
 final _moon = parseSvgPath(
@@ -20,29 +25,97 @@ final _sun = parseSvgPath(
   'M-5.600 5.600l1-1M4.600-4.600l1-1',
 )..addOval(Rect.fromCircle(center: Offset.zero, radius: 3.4));
 
-/// Lingkaran 24 jam: pukul 00 di atas, pukul 12 di bawah.
-class SleepDial extends StatelessWidget {
-  const SleepDial({super.key, required this.times});
+double _angle(int minutes) => minutes / minutesPerDay * 2 * pi - pi / 2;
+
+Offset _at(int minutes, double radius) =>
+    _center + Offset.fromDirection(_angle(minutes), radius);
+
+/// Kebalikan [_angle] untuk satu titik di lingkaran. Bisa negatif.
+double _minutesAt(Offset position) =>
+    ((position - _center).direction + pi / 2) / (2 * pi) * minutesPerDay;
+
+/// Lingkaran 24 jam: pukul 00 di atas, pukul 12 di bawah. Pegangan bulan dan
+/// matahari digeser untuk mengubah jam per 5 menit.
+class SleepDial extends StatefulWidget {
+  const SleepDial({
+    super.key,
+    required this.times,
+    required this.onBedChanged,
+    required this.onWakeChanged,
+  });
 
   final SleepTimes times;
+  final ValueChanged<int> onBedChanged;
+  final ValueChanged<int> onWakeChanged;
+
+  @override
+  State<SleepDial> createState() => _SleepDialState();
+}
+
+class _SleepDialState extends State<SleepDial> {
+  /// Pegangan yang sedang digeser. Null kalau tidak ada.
+  bool? _draggingWake;
+
+  /// Selisih jari dari pusat pegangan, supaya pegangan tidak melompat.
+  var _grabOffset = 0.0;
+
+  bool _isOnHandle(Offset position) =>
+      _draggingWake == null &&
+      min(_distance(position, wake: false), _distance(position, wake: true)) <=
+          _touchRadius;
+
+  int _minutes({required bool wake}) =>
+      wake ? widget.times.wake : widget.times.bed;
+
+  double _distance(Offset position, {required bool wake}) =>
+      (position - _at(_minutes(wake: wake), _ringRadius)).distance;
+
+  void _start(DragStartDetails details) {
+    final position = details.localPosition;
+    final wake =
+        _distance(position, wake: true) <= _distance(position, wake: false);
+    _draggingWake = wake;
+    _grabOffset = _minutesAt(position) - _minutes(wake: wake);
+  }
+
+  void _update(DragUpdateDetails details) {
+    final wake = _draggingWake;
+    if (wake == null) return;
+    final raw = _minutesAt(details.localPosition) - _grabOffset;
+    _change((raw / _step).round() * _step % minutesPerDay, wake: wake);
+  }
+
+  void _change(int minutes, {required bool wake}) {
+    // Jam tidur dan bangun tidak boleh sama.
+    if (minutes == _minutes(wake: true) || minutes == _minutes(wake: false)) {
+      return;
+    }
+    (wake ? widget.onWakeChanged : widget.onBedChanged)(minutes);
+  }
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final (:bed, :wake) = times;
-    final duration = formatDuration(sleepDuration(bed: bed, wake: wake));
-    return Semantics(
-      image: true,
-      label:
-          'Tidur dari ${formatClock(bed)} sampai ${formatClock(wake)}, '
-          '$duration',
-      excludeSemantics: true,
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
+    final (:bed, :wake) = widget.times;
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: RawGestureDetector(
+        excludeFromSemantics: true,
+        gestures: {
+          _HandleDragRecognizer:
+              GestureRecognizerFactoryWithHandlers<_HandleDragRecognizer>(
+                () => _HandleDragRecognizer(_isOnHandle),
+                (recognizer) => recognizer
+                  ..dragStartBehavior = DragStartBehavior.down
+                  ..onStart = _start
+                  ..onUpdate = _update
+                  ..onEnd = ((_) => _draggingWake = null)
+                  ..onCancel = (() => _draggingWake = null),
+              ),
+        },
         child: CustomPaint(
-          size: const Size.square(_size),
           painter: _DialPainter(
-            times,
+            widget.times,
             text.bodyMedium!.copyWith(
               fontWeight: FontWeight.w500,
               color: AppColors.textMuted,
@@ -50,30 +123,78 @@ class SleepDial extends StatelessWidget {
           ),
           child: SizedBox.square(
             dimension: _size,
-            child: Center(
-              child: SizedBox(
-                width: 112,
-                height: 60,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Column(
-                    children: [
-                      Text(duration, style: text.headlineLarge),
-                      Text(
-                        'target 8 jam',
-                        style: text.bodyMedium!.copyWith(
-                          color: AppColors.textMuted,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                SizedBox(
+                  width: 112,
+                  height: 60,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Column(
+                      children: [
+                        Text(
+                          formatDuration(sleepDuration(bed: bed, wake: wake)),
+                          style: text.headlineLarge,
                         ),
-                      ),
-                    ],
+                        Text(
+                          'target 8 jam',
+                          style: text.bodyMedium!.copyWith(
+                            color: AppColors.textMuted,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
+                _handleSemantics('Geser mulai tidur', wake: false),
+                _handleSemantics('Geser bangun', wake: true),
+              ],
             ),
           ),
         ),
       ),
     );
+  }
+
+  /// Pegangan digambar di kanvas, jadi pembaca layar perlu simpul sendiri.
+  Widget _handleSemantics(String label, {required bool wake}) {
+    final minutes = _minutes(wake: wake);
+    int shifted(int change) => (minutes + change) % minutesPerDay;
+    return Positioned.fromRect(
+      rect: Rect.fromCircle(
+        center: _at(minutes, _ringRadius),
+        radius: _touchRadius,
+      ),
+      child: Semantics(
+        container: true,
+        slider: true,
+        label: label,
+        value: formatClock(minutes),
+        increasedValue: formatClock(shifted(_step)),
+        decreasedValue: formatClock(shifted(-_step)),
+        onIncrease: () => _change(shifted(_step), wake: wake),
+        onDecrease: () => _change(shifted(-_step), wake: wake),
+      ),
+    );
+  }
+}
+
+/// Langsung menang kalau sentuhan mulai di pegangan, supaya halaman tidak ikut
+/// tergulir. Sentuhan di tempat lain dibiarkan untuk menggulir.
+class _HandleDragRecognizer extends PanGestureRecognizer {
+  _HandleDragRecognizer(this.isOnHandle);
+
+  final bool Function(Offset position) isOnHandle;
+
+  @override
+  bool isPointerAllowed(PointerEvent event) =>
+      isOnHandle(event.localPosition) && super.isPointerAllowed(event);
+
+  @override
+  void addAllowedPointer(PointerDownEvent event) {
+    super.addAllowedPointer(event);
+    resolve(GestureDisposition.accepted);
   }
 }
 
@@ -82,12 +203,6 @@ class _DialPainter extends CustomPainter {
 
   final SleepTimes times;
   final TextStyle labelStyle;
-
-  static double _angle(int minutes) =>
-      minutes / minutesPerDay * 2 * pi - pi / 2;
-
-  static Offset _at(int minutes, double radius) =>
-      _center + Offset.fromDirection(_angle(minutes), radius);
 
   @override
   void paint(Canvas canvas, Size size) {

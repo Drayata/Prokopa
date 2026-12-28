@@ -23,7 +23,6 @@ abstract final class AppIcons {
   static const chevronDown = 'M5 9l7 7 7-7';
   static const search =
       'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16.200 16.200L20 20';
-  static const minus = 'M5 12h14';
   static const plus = 'M12 5v14M5 12h14';
   static const close = 'M6 6l12 12M18 6L6 18';
   static const check = 'M5 12.500l4.500 4.500L19 7.500';

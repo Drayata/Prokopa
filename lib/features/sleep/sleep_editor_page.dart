@@ -8,11 +8,9 @@ import '../../core/date_format.dart';
 import '../../core/save_guard.dart';
 import '../../core/widgets/form_page.dart';
 import '../../core/widgets/pair_switch.dart';
-import '../../core/widgets/stroke_icon.dart';
 import '../../data/database.dart';
 import '../../data/providers.dart';
 import '../../domain/enums.dart';
-import '../../domain/sleep.dart';
 import 'sleep_data.dart';
 import 'sleep_dial.dart';
 import 'sleep_page.dart';
@@ -52,18 +50,12 @@ class _SleepEditorPageState extends ConsumerState<SleepEditorPage> {
   _Night get _night =>
       _edited[_date] ?? _initial(ref.read(sleepsProvider).value ?? const []);
 
-  /// Selalu berangkat dari [_night] supaya dua ketukan dalam satu frame tidak
-  /// saling menimpa.
-  void _edit({
-    int Function(int bed)? bed,
-    int Function(int wake)? wake,
-    SleepQuality? quality,
-  }) {
+  void _edit({int? bed, int? wake, SleepQuality? quality}) {
     final night = _night;
     setState(
       () => _edited[_date] = (
-        bed: bed?.call(night.bed) ?? night.bed,
-        wake: wake?.call(night.wake) ?? night.wake,
+        bed: bed ?? night.bed,
+        wake: wake ?? night.wake,
         quality: quality ?? night.quality,
       ),
     );
@@ -116,7 +108,11 @@ class _SleepEditorPageState extends ConsumerState<SleepEditorPage> {
           onChanged: (second) =>
               setState(() => _date = second ? today : today.addDays(-1)),
         ),
-        SleepDial(times: (bed: night.bed, wake: night.wake)),
+        SleepDial(
+          times: (bed: night.bed, wake: night.wake),
+          onBedChanged: (bed) => _edit(bed: bed),
+          onWakeChanged: (wake) => _edit(wake: wake),
+        ),
         IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -127,7 +123,7 @@ class _SleepEditorPageState extends ConsumerState<SleepEditorPage> {
                   label: 'Mulai tidur',
                   color: AppColors.text,
                   minutes: night.bed,
-                  onChanged: (change) => _edit(bed: change),
+                  onChanged: (bed) => _edit(bed: bed),
                 ),
               ),
               Expanded(
@@ -135,7 +131,7 @@ class _SleepEditorPageState extends ConsumerState<SleepEditorPage> {
                   label: 'Bangun',
                   color: AppColors.dialWake,
                   minutes: night.wake,
-                  onChanged: (change) => _edit(wake: change),
+                  onChanged: (wake) => _edit(wake: wake),
                 ),
               ),
             ],
@@ -173,9 +169,7 @@ class _TimeCard extends StatelessWidget {
   final String label;
   final Color color;
   final int minutes;
-
-  /// Menerima cara mengubah menitnya, bukan hasilnya.
-  final ValueChanged<int Function(int minutes)> onChanged;
+  final ValueChanged<int> onChanged;
 
   Future<void> _pick(BuildContext context) async {
     final theme = Theme.of(context);
@@ -195,7 +189,7 @@ class _TimeCard extends StatelessWidget {
         child: child!,
       ),
     );
-    if (picked != null) onChanged((_) => picked.hour * 60 + picked.minute);
+    if (picked != null) onChanged(picked.hour * 60 + picked.minute);
   }
 
   @override
@@ -264,31 +258,8 @@ class _TimeCard extends StatelessWidget {
               ),
             ),
           ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            spacing: 10,
-            children: [
-              _step(AppIcons.minus, 'lebih awal', -5),
-              _step(AppIcons.plus, 'lebih lambat', 5),
-            ],
-          ),
         ],
       ),
     );
   }
-
-  Widget _step(String icon, String direction, int change) => Flexible(
-    child: IconButton(
-      tooltip: '$label 5 menit $direction',
-      style: IconButton.styleFrom(
-        fixedSize: const Size(60, 44),
-        shape: const StadiumBorder(),
-        backgroundColor: AppColors.smallButton,
-        side: const BorderSide(color: AppColors.buttonBorder),
-      ),
-      onPressed: () =>
-          onChanged((minutes) => (minutes + change) % minutesPerDay),
-      icon: StrokeIcon(icon, color: AppColors.text, size: 18, strokeWidth: 2.2),
-    ),
-  );
 }

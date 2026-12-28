@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:prokopa/app/navbar.dart';
@@ -6,6 +8,7 @@ import 'package:prokopa/data/database.dart';
 import 'package:prokopa/data/sleep_repository.dart';
 import 'package:prokopa/domain/enums.dart';
 import 'package:prokopa/features/sleep/sleep_chart.dart';
+import 'package:prokopa/features/sleep/sleep_dial.dart';
 
 import '../../support.dart';
 
@@ -66,6 +69,19 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Offset onDial(WidgetTester tester, int minutes) =>
+      tester.getCenter(find.byType(SleepDial)) +
+      Offset.fromDirection(minutes / 1440 * 2 * pi - pi / 2, 118);
+
+  /// Menggeser pegangan dari satu jam ke jam lain.
+  Future<void> slide(WidgetTester tester, int from, int to) async {
+    final gesture = await tester.startGesture(onDial(tester, from));
+    await tester.pump();
+    await gesture.moveTo(onDial(tester, to));
+    await gesture.up();
+    await tester.pump();
+  }
+
   Future<List<Sleep>> all() => db.select(db.sleeps).get();
 
   testWidgets('dari kosong: catat tidur semalam', (tester) async {
@@ -76,9 +92,8 @@ void main() {
     expect(find.text('23–24 Desember'), findsOneWidget);
     expect(find.text('8j 00m'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Mulai tidur 5 menit lebih awal'));
-    await tester.tap(find.byTooltip('Bangun 5 menit lebih lambat'));
-    await tester.pump();
+    await slide(tester, _at(22, 0), _at(21, 55));
+    await slide(tester, _at(6, 0), _at(6, 5));
     expect(find.text('21.55'), findsOneWidget);
     expect(find.text('06.05'), findsOneWidget);
     expect(find.text('8j 10m'), findsOneWidget);
@@ -93,23 +108,58 @@ void main() {
     expect((saved.wakeDate, saved.quality), (_dec(24), SleepQuality.sound));
   });
 
-  testWidgets('tombol 5 menit melewati tengah malam dua arah', (tester) async {
-    await seed(24, _at(0, 0), _at(23, 55));
+  testWidgets('pegangan melewati tengah malam dua arah', (tester) async {
+    await seed(24, _at(23, 0), _at(7, 0));
     await open(tester);
     await tester.tap(find.byTooltip('Catat jam tidur'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Mulai tidur 5 menit lebih awal'));
+    await slide(tester, _at(23, 0), _at(1, 32));
+    expect(find.text('01.30'), findsOneWidget);
+    expect(find.text('5j 30m'), findsOneWidget);
+    await slide(tester, _at(1, 30), _at(22, 40));
+    expect(find.text('22.40'), findsOneWidget);
+    expect(find.text('8j 20m'), findsOneWidget);
+    // Tidak bisa berhenti tepat di pegangan lain.
+    await slide(tester, _at(7, 0), _at(22, 40));
+    expect(find.text('22.40'), findsOneWidget);
+    expect(find.text('0j 00m'), findsNothing);
+  });
+
+  testWidgets('menggeser pegangan tidak menggulir halaman', (tester) async {
+    await open(tester, size: const Size(390, 560));
+    await tester.tap(find.byTooltip('Catat jam tidur'));
+    await tester.pumpAndSettle();
+    double top() => tester.getTopLeft(find.byType(SleepDial)).dy;
+    final before = top();
+    final gesture = await tester.startGesture(onDial(tester, _at(22, 0)));
+    for (var i = 0; i < 6; i++) {
+      await gesture.moveBy(const Offset(0, 15));
+      await tester.pump();
+    }
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(top(), before);
+    expect(find.text('22.00'), findsNothing);
+
+    await tester.drag(find.text('target 8 jam'), const Offset(0, -60));
+    await tester.pumpAndSettle();
+    expect(top(), lessThan(before));
+  });
+
+  testWidgets('pegangan bisa diubah lewat pembaca layar', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await open(tester);
+    await tester.tap(find.byTooltip('Catat jam tidur'));
+    await tester.pumpAndSettle();
+    final handle = find.semantics.byLabel('Geser mulai tidur');
+    expect(handle.evaluate().single.value, '22.00');
+    tester.semantics.increase(handle);
     await tester.pump();
-    // Jam tidur dan bangun sama, jadi belum bisa disimpan.
-    expect(find.text('23.55'), findsNWidgets(2));
-    expect(
-      tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
-      isNull,
-    );
-    await tester.tap(find.byTooltip('Bangun 5 menit lebih lambat'));
+    expect(find.text('22.05'), findsOneWidget);
+    tester.semantics.decrease(find.semantics.byLabel('Geser bangun'));
     await tester.pump();
-    expect(find.text('00.00'), findsOneWidget);
-    expect(find.text('0j 05m'), findsOneWidget);
+    expect(find.text('05.55'), findsOneWidget);
+    semantics.dispose();
   });
 
   testWidgets('rata-rata tujuh malam sesuai SPEC', (tester) async {
@@ -181,12 +231,11 @@ void main() {
     await open(tester);
     await tester.tap(find.byTooltip('Catat jam tidur'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Bangun 5 menit lebih lambat'));
+    await slide(tester, _at(7, 0), _at(7, 5));
     await tester.tap(find.text('Malam sebelumnya'));
     await tester.pumpAndSettle();
     expect(find.text('22–23 Desember'), findsOneWidget);
-    await tester.tap(find.byTooltip('Bangun 5 menit lebih awal'));
-    await tester.pump();
+    await slide(tester, _at(7, 0), _at(6, 55));
     await tester.tap(find.text('Simpan jam tidur'));
     await tester.pumpAndSettle();
     final saved = {for (final sleep in await all()) sleep.wakeDate: sleep};
@@ -227,10 +276,6 @@ void main() {
       await tester.tap(find.byTooltip('Catat jam tidur'));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      expect(
-        tester.getSize(find.byTooltip('Mulai tidur 5 menit lebih awal')).height,
-        greaterThanOrEqualTo(44),
-      );
     });
   }
 }
