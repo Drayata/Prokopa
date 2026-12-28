@@ -1,0 +1,52 @@
+-- Skema dari docs/SPEC.md bagian 3.
+-- Kolom *_at berisi milidetik sejak epoch, kolom *_on dan date berisi YYYY-MM-DD.
+import 'calendar_date_converter.dart';
+import '../domain/enums.dart';
+
+CREATE TABLE habits (
+  id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL CHECK (length(trim(name)) BETWEEN 1 AND 40),
+  category ENUMNAME(HabitCategory) NOT NULL,
+  target TEXT,
+  reminder_minutes INTEGER CHECK (reminder_minutes BETWEEN 0 AND 1439),
+  sort_order INTEGER NOT NULL,
+  created_on TEXT NOT NULL MAPPED BY `const CalendarDateConverter()`,
+  archived_on TEXT MAPPED BY `const CalendarDateConverter()`
+) AS Habit;
+
+CREATE TABLE habit_schedules (
+  habit_id INTEGER NOT NULL REFERENCES habits(id) ON DELETE CASCADE,
+  effective_from TEXT NOT NULL MAPPED BY `const CalendarDateConverter()`,
+  weekdays INTEGER NOT NULL CHECK (weekdays BETWEEN 0 AND 127),
+  PRIMARY KEY (habit_id, effective_from)
+) AS HabitSchedule;
+
+CREATE TABLE habit_entries (
+  habit_id INTEGER NOT NULL REFERENCES habits(id) ON DELETE CASCADE,
+  date TEXT NOT NULL MAPPED BY `const CalendarDateConverter()`,
+  logged_at INTEGER NOT NULL,
+  PRIMARY KEY (habit_id, date)
+) AS HabitEntry;
+
+CREATE TABLE journals (
+  date TEXT NOT NULL PRIMARY KEY MAPPED BY `const CalendarDateConverter()`,
+  mood ENUM(Mood) CHECK (mood BETWEEN 0 AND 4),
+  title TEXT NOT NULL DEFAULT '',
+  body TEXT NOT NULL DEFAULT '',
+  created_on TEXT NOT NULL MAPPED BY `const CalendarDateConverter()`,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+) AS Journal;
+
+CREATE TABLE sleeps (
+  wake_date TEXT NOT NULL PRIMARY KEY MAPPED BY `const CalendarDateConverter()`,
+  bed_minutes INTEGER NOT NULL CHECK (bed_minutes BETWEEN 0 AND 1439),
+  wake_minutes INTEGER NOT NULL CHECK (wake_minutes BETWEEN 0 AND 1439),
+  quality ENUM(SleepQuality) NOT NULL CHECK (quality BETWEEN 0 AND 2),
+  CHECK (bed_minutes <> wake_minutes)
+) AS Sleep;
+
+CREATE TABLE settings (
+  "key" TEXT NOT NULL PRIMARY KEY,
+  value TEXT NOT NULL
+) AS Setting;

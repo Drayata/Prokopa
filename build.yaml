@@ -1,0 +1,7 @@
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          # Manager API tidak dipakai, repository memakai query biasa.
+          generate_manager: false

@@ -1,0 +1,18 @@
+# Flutter dan Dart
+.dart_tool/
+build/
+.flutter-plugins-dependencies
+*.iml
+.idea/
+
+# Android
+android/.gradle/
+android/local.properties
+android/key.properties
+*.jks
+*.keystore
+
+# Data pribadi
+prokopa-*.json
+*.sqlite
+*.sqlite-*
