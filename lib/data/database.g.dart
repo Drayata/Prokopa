@@ -1515,6 +1515,320 @@ class JournalsCompanion extends UpdateCompanion<Journal> {
   }
 }
 
+class JournalDrafts extends Table with TableInfo<JournalDrafts, JournalDraft> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  JournalDrafts(this.attachedDatabase, [this._alias]);
+  late final GeneratedColumnWithTypeConverter<CalendarDate, String> date =
+      GeneratedColumn<String>(
+        'date',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+        $customConstraints: 'NOT NULL PRIMARY KEY',
+      ).withConverter<CalendarDate>(JournalDrafts.$converterdate);
+  late final GeneratedColumnWithTypeConverter<Mood?, int> mood =
+      GeneratedColumn<int>(
+        'mood',
+        aliasedName,
+        true,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+        $customConstraints: 'CHECK (mood BETWEEN 0 AND 4)',
+      ).withConverter<Mood?>(JournalDrafts.$convertermoodn);
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _bodyMeta = const VerificationMeta('body');
+  late final GeneratedColumn<String> body = GeneratedColumn<String>(
+    'body',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [date, mood, title, body];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'journal_drafts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<JournalDraft> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('body')) {
+      context.handle(
+        _bodyMeta,
+        body.isAcceptableOrUnknown(data['body']!, _bodyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bodyMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {date};
+  @override
+  JournalDraft map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return JournalDraft(
+      date: JournalDrafts.$converterdate.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}date'],
+        )!,
+      ),
+      mood: JournalDrafts.$convertermoodn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}mood'],
+        ),
+      ),
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      body: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}body'],
+      )!,
+    );
+  }
+
+  @override
+  JournalDrafts createAlias(String alias) {
+    return JournalDrafts(attachedDatabase, alias);
+  }
+
+  static TypeConverter<CalendarDate, String> $converterdate =
+      const CalendarDateConverter();
+  static JsonTypeConverter2<Mood, int, int> $convertermood =
+      const EnumIndexConverter<Mood>(Mood.values);
+  static JsonTypeConverter2<Mood?, int?, int?> $convertermoodn =
+      JsonTypeConverter2.asNullable($convertermood);
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class JournalDraft extends DataClass implements Insertable<JournalDraft> {
+  final CalendarDate date;
+  final Mood? mood;
+  final String title;
+  final String body;
+  const JournalDraft({
+    required this.date,
+    this.mood,
+    required this.title,
+    required this.body,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    {
+      map['date'] = Variable<String>(JournalDrafts.$converterdate.toSql(date));
+    }
+    if (!nullToAbsent || mood != null) {
+      map['mood'] = Variable<int>(JournalDrafts.$convertermoodn.toSql(mood));
+    }
+    map['title'] = Variable<String>(title);
+    map['body'] = Variable<String>(body);
+    return map;
+  }
+
+  JournalDraftsCompanion toCompanion(bool nullToAbsent) {
+    return JournalDraftsCompanion(
+      date: Value(date),
+      mood: mood == null && nullToAbsent ? const Value.absent() : Value(mood),
+      title: Value(title),
+      body: Value(body),
+    );
+  }
+
+  factory JournalDraft.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return JournalDraft(
+      date: serializer.fromJson<CalendarDate>(json['date']),
+      mood: JournalDrafts.$convertermoodn.fromJson(
+        serializer.fromJson<int?>(json['mood']),
+      ),
+      title: serializer.fromJson<String>(json['title']),
+      body: serializer.fromJson<String>(json['body']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'date': serializer.toJson<CalendarDate>(date),
+      'mood': serializer.toJson<int?>(
+        JournalDrafts.$convertermoodn.toJson(mood),
+      ),
+      'title': serializer.toJson<String>(title),
+      'body': serializer.toJson<String>(body),
+    };
+  }
+
+  JournalDraft copyWith({
+    CalendarDate? date,
+    Value<Mood?> mood = const Value.absent(),
+    String? title,
+    String? body,
+  }) => JournalDraft(
+    date: date ?? this.date,
+    mood: mood.present ? mood.value : this.mood,
+    title: title ?? this.title,
+    body: body ?? this.body,
+  );
+  JournalDraft copyWithCompanion(JournalDraftsCompanion data) {
+    return JournalDraft(
+      date: data.date.present ? data.date.value : this.date,
+      mood: data.mood.present ? data.mood.value : this.mood,
+      title: data.title.present ? data.title.value : this.title,
+      body: data.body.present ? data.body.value : this.body,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('JournalDraft(')
+          ..write('date: $date, ')
+          ..write('mood: $mood, ')
+          ..write('title: $title, ')
+          ..write('body: $body')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(date, mood, title, body);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is JournalDraft &&
+          other.date == this.date &&
+          other.mood == this.mood &&
+          other.title == this.title &&
+          other.body == this.body);
+}
+
+class JournalDraftsCompanion extends UpdateCompanion<JournalDraft> {
+  final Value<CalendarDate> date;
+  final Value<Mood?> mood;
+  final Value<String> title;
+  final Value<String> body;
+  final Value<int> rowid;
+  const JournalDraftsCompanion({
+    this.date = const Value.absent(),
+    this.mood = const Value.absent(),
+    this.title = const Value.absent(),
+    this.body = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  JournalDraftsCompanion.insert({
+    required CalendarDate date,
+    this.mood = const Value.absent(),
+    required String title,
+    required String body,
+    this.rowid = const Value.absent(),
+  }) : date = Value(date),
+       title = Value(title),
+       body = Value(body);
+  static Insertable<JournalDraft> custom({
+    Expression<String>? date,
+    Expression<int>? mood,
+    Expression<String>? title,
+    Expression<String>? body,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (date != null) 'date': date,
+      if (mood != null) 'mood': mood,
+      if (title != null) 'title': title,
+      if (body != null) 'body': body,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  JournalDraftsCompanion copyWith({
+    Value<CalendarDate>? date,
+    Value<Mood?>? mood,
+    Value<String>? title,
+    Value<String>? body,
+    Value<int>? rowid,
+  }) {
+    return JournalDraftsCompanion(
+      date: date ?? this.date,
+      mood: mood ?? this.mood,
+      title: title ?? this.title,
+      body: body ?? this.body,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (date.present) {
+      map['date'] = Variable<String>(
+        JournalDrafts.$converterdate.toSql(date.value),
+      );
+    }
+    if (mood.present) {
+      map['mood'] = Variable<int>(
+        JournalDrafts.$convertermoodn.toSql(mood.value),
+      );
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (body.present) {
+      map['body'] = Variable<String>(body.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('JournalDraftsCompanion(')
+          ..write('date: $date, ')
+          ..write('mood: $mood, ')
+          ..write('title: $title, ')
+          ..write('body: $body, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class Sleeps extends Table with TableInfo<Sleeps, Sleep> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -2064,6 +2378,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final HabitSchedules habitSchedules = HabitSchedules(this);
   late final HabitEntries habitEntries = HabitEntries(this);
   late final Journals journals = Journals(this);
+  late final JournalDrafts journalDrafts = JournalDrafts(this);
   late final Sleeps sleeps = Sleeps(this);
   late final Settings settings = Settings(this);
   @override
@@ -2075,6 +2390,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     habitSchedules,
     habitEntries,
     journals,
+    journalDrafts,
     sleeps,
     settings,
   ];

@@ -1,11 +1,15 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/calendar_date.dart';
 import '../core/widgets/tab_page.dart';
 import '../features/dashboard/dashboard_page.dart';
 import '../features/habits/create_habit_page.dart';
 import '../features/habits/edit_habit_page.dart';
 import '../features/habits/habits_page.dart';
+import '../features/journal/journal_editor_page.dart';
+import '../features/journal/journal_page.dart';
+import '../features/journal/journal_read_page.dart';
 import 'main_shell.dart';
 
 GoRouter createRouter() {
@@ -31,13 +35,36 @@ GoRouter createRouter() {
                   EditHabitPage(id: int.parse(state.pathParameters['id']!)),
             ),
           ]),
-          _tab('/journal', const TabPage(title: 'Jurnal')),
+          _tab('/journal', const JournalPage(), [
+            GoRoute(
+              path: 'write/:date',
+              parentNavigatorKey: rootKey,
+              builder: (context, state) =>
+                  JournalEditorPage(date: _date(state)),
+            ),
+            GoRoute(
+              path: ':date',
+              parentNavigatorKey: rootKey,
+              builder: (context, state) => JournalReadPage(date: _date(state)),
+              routes: [
+                GoRoute(
+                  path: 'edit',
+                  parentNavigatorKey: rootKey,
+                  builder: (context, state) =>
+                      JournalEditorPage(date: _date(state)),
+                ),
+              ],
+            ),
+          ]),
           _tab('/sleep', const TabPage(title: 'Tidur')),
         ],
       ),
     ],
   );
 }
+
+CalendarDate _date(GoRouterState state) =>
+    CalendarDate.parse(state.pathParameters['date']!);
 
 StatefulShellBranch _tab(
   String path,

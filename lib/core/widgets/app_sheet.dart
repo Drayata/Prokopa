@@ -47,3 +47,62 @@ Future<T?> showAppSheet<T>(
     ),
   ),
 );
+
+/// True hanya kalau pengguna menekan tombol [confirmLabel].
+Future<bool> showConfirmSheet(
+  BuildContext context, {
+  required String title,
+  required String message,
+  required String confirmLabel,
+  String cancelLabel = 'Batal',
+}) async =>
+    await showAppSheet<bool>(
+      context,
+      title: title,
+      children: [
+        const SizedBox(height: 6),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Text(message, style: paragraphStyle),
+        ),
+        const SizedBox(height: 20),
+        _ConfirmButtons(cancelLabel: cancelLabel, confirmLabel: confirmLabel),
+      ],
+    ) ??
+    false;
+
+class _ConfirmButtons extends StatelessWidget {
+  const _ConfirmButtons({
+    required this.cancelLabel,
+    required this.confirmLabel,
+  });
+
+  final String cancelLabel;
+  final String confirmLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      spacing: 12,
+      children: [
+        Expanded(
+          child: OutlinedButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(cancelLabel, textAlign: TextAlign.center),
+          ),
+        ),
+        Expanded(
+          child: FilledButton(
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(56),
+              backgroundColor: AppColors.danger,
+              foregroundColor: AppColors.onDanger,
+            ),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(confirmLabel, textAlign: TextAlign.center),
+          ),
+        ),
+      ],
+    );
+  }
+}

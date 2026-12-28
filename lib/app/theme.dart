@@ -85,6 +85,8 @@ abstract final class AppColors {
   static const onJournal = Color(0xFF1A1408);
   static const journalCircle = Color(0xFF40331B);
   static const journalIcon = Color(0xFFF7DDA6);
+  static const journalAccent = Color(0xFFF0C368);
+  static const journalText = Color(0xFFDDE3D8);
   static const journalNote = Color(0xFF3D2F10);
   static const moodLine = Color(0x8CE9B44C);
   static const moodDot = Color(0xFFF6CF7C);
@@ -105,6 +107,7 @@ abstract final class AppColors {
 abstract final class AppRadius {
   static const card = 24.0;
   static const listCard = 22.0;
+  static const editor = 26.0;
   static const field = 18.0;
   static const smallField = 14.0;
   static const dayButton = 16.0;
@@ -147,6 +150,8 @@ ThemeData buildTheme() {
       headlineLarge: _text(30, 36, FontWeight.w700),
       // Judul halaman tab
       headlineMedium: _text(26, 32, FontWeight.w700),
+      // Pertanyaan di Tulis jurnal
+      displaySmall: _text(24, 30, FontWeight.w700),
       // Judul kartu bulan
       headlineSmall: _text(18, 23, FontWeight.w700),
       // Judul lembar, sapaan, judul layar

@@ -60,3 +60,11 @@ final habitDayProvider = Provider.family<AsyncValue<HabitDay>, HabitTab>((
         ),
       );
 });
+
+/// Hasil habit pada tanggal mana pun.
+final habitTallyProvider = Provider.autoDispose.family<Tally?, CalendarDate>(
+  (ref, date) => switch (ref.watch(habitsProvider).value) {
+    null => null,
+    final habits => dailyTally(habits.map((h) => h.history), date),
+  },
+);

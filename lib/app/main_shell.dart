@@ -14,6 +14,8 @@ class MainShell extends StatelessWidget {
     final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
 
     return AppScaffold(
+      // Navbar tetap di bawah, tidak naik menutupi hasil pencarian.
+      resizeForKeyboard: false,
       child: Stack(
         children: [
           Positioned.fill(child: shell),

@@ -203,8 +203,8 @@ void main() {
       wakeMinutes: 6 * 60 + 9,
       quality: SleepQuality.fair,
     );
-    await journals.save(_dec(23), mood: Mood.good, title: '', body: '');
-    await journals.save(_dec(22), mood: null, title: 'tanpa mood', body: '');
+    await journals.save(_dec(23), (mood: Mood.good, title: '', body: ''));
+    await journals.save(_dec(22), (mood: null, title: 'tanpa mood', body: ''));
     await open(tester);
     expect(find.text('Selamat pagi, raka'), findsOneWidget);
     expect(find.text('R'), findsOneWidget);
@@ -216,7 +216,7 @@ void main() {
       findsOneWidget,
     );
 
-    await journals.save(_dec(24), mood: null, title: 'x', body: '');
+    await journals.save(_dec(24), (mood: null, title: 'x', body: ''));
     await tester.pumpAndSettle();
     expect(find.text('Lihat jurnal hari ini'), findsOneWidget);
   });
@@ -243,7 +243,7 @@ void main() {
         wakeMinutes: 635,
         quality: SleepQuality.fair,
       );
-      await journals.save(_dec(23), mood: Mood.good, title: '', body: '');
+      await journals.save(_dec(23), (mood: Mood.good, title: '', body: ''));
       await open(tester, size: Size(width, 2600));
       expect(tester.takeException(), isNull);
       expect(find.text('Per habit'), findsOneWidget);

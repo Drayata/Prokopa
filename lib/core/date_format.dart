@@ -8,6 +8,15 @@ String formatWeekday(CalendarDate date) => _format('EEEE, d MMMM', date);
 /// Contoh: "24 Desember".
 String formatDay(CalendarDate date) => _format('d MMMM', date);
 
+/// Contoh: "24 Des".
+String formatShortDay(CalendarDate date) => _format('d MMM', date);
+
+/// Contoh: "Kam".
+String formatShortWeekday(CalendarDate date) => _format('EEE', date);
+
+/// Contoh: "21.40".
+String formatTime(DateTime time) => DateFormat('HH.mm').format(time);
+
 /// Contoh: "Desember 2026".
 String formatMonth(CalendarDate date) => _format('MMMM y', date);
 

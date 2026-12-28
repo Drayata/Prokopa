@@ -31,8 +31,14 @@ void main() {
     );
   });
 
+  test('kurva kuadrat relatif sama dengan absolut', () {
+    final relative = parseSvgPath('M8 14q4 6 8 0').getBounds();
+    expect(relative, parseSvgPath('M8 14Q12 20 16 14').getBounds());
+    expect(relative.right, 16);
+  });
+
   test('perintah yang tidak didukung ditolak', () {
-    expect(() => parseSvgPath('M0 0Q1 1 2 2'), throwsFormatException);
+    expect(() => parseSvgPath('M0 0S1 1 2 2'), throwsFormatException);
     expect(() => parseSvgPath('M0 0h1z5'), throwsFormatException);
   });
 }

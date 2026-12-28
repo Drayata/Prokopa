@@ -40,6 +40,10 @@ final journalsProvider = StreamProvider(
   (ref) => ref.watch(journalRepositoryProvider).watchAll(),
 );
 
+final journalDraftsProvider = StreamProvider(
+  (ref) => ref.watch(journalRepositoryProvider).watchDrafts(),
+);
+
 final sleepsProvider = StreamProvider(
   (ref) => ref.watch(sleepRepositoryProvider).watchAll(),
 );

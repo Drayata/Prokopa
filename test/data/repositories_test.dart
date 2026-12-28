@@ -229,7 +229,7 @@ void main() {
       Mood? mood,
       String title = '',
       String b = '',
-    }) => journals.save(_dec(day), mood: mood, title: title, body: b);
+    }) => journals.save(_dec(day), (mood: mood, title: title, body: b));
 
     test('jurnal baru sampai 7 hari ke belakang', () async {
       await save(24, b: 'hari ini');
@@ -258,6 +258,29 @@ void main() {
 
     test('jurnal kosong ditolak', () async {
       await expectLater(save(24, title: ' ', b: '\n'), throwsArgumentError);
+    });
+
+    test(
+      'draf tersimpan per tanggal dan hilang saat jurnal disimpan',
+      () async {
+        await journals.saveDraft(_dec(24), (mood: null, title: 'a', body: ''));
+        await journals.saveDraft(_dec(24), (mood: null, title: 'b', body: ''));
+        await journals.saveDraft(_dec(20), (
+          mood: Mood.good,
+          title: '',
+          body: '',
+        ));
+        await save(24, title: 'b');
+        expect(await journals.findDraft(_dec(24)), isNull);
+        expect((await journals.findDraft(_dec(20)))?.mood, Mood.good);
+        expect(await journals.watchAll().first, hasLength(1));
+      },
+    );
+
+    test('draf tidak hilang kalau jurnal gagal disimpan', () async {
+      await journals.saveDraft(_dec(16), (mood: null, title: 'a', body: ''));
+      await expectLater(save(16, title: 'a'), throwsArgumentError);
+      expect((await journals.findDraft(_dec(16)))?.title, 'a');
     });
 
     test('isi jurnal tidak muncul di pesan error', () async {
@@ -304,6 +327,36 @@ void main() {
     test('jam tidur dan bangun harus berbeda', () async {
       await expectLater(save(24, bed: 60, wake: 60), throwsArgumentError);
     });
+  });
+
+  test('skema versi 1 naik tanpa kehilangan data', () async {
+    final folder = Directory.systemTemp.createTempSync('prokopa_test');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    final file = File('${folder.path}/prokopa.sqlite');
+    final old = AppDatabase(NativeDatabase(file));
+    await HabitRepository(
+      old,
+      () => now,
+    ).create(name: 'Meditasi', category: HabitCategory.mind);
+    await JournalRepository(
+      old,
+      () => now,
+    ).save(_dec(24), (mood: null, title: 'Lama', body: ''));
+    // Kembalikan ke bentuk versi 1, yang belum punya tabel draf.
+    await old.customStatement('DROP TABLE journal_drafts');
+    await old.customStatement('PRAGMA user_version = 1');
+    await old.close();
+
+    final upgraded = AppDatabase(NativeDatabase(file));
+    addTearDown(upgraded.close);
+    final repository = JournalRepository(upgraded, () => now);
+    await repository.saveDraft(_dec(23), (mood: null, title: 'x', body: ''));
+    expect((await repository.findDraft(_dec(23)))?.title, 'x');
+    expect((await repository.find(_dec(24)))?.title, 'Lama');
+    expect(
+      await HabitRepository(upgraded, () => now).watchAll().first,
+      hasLength(1),
+    );
   });
 
   test('pengaturan disimpan dan ditimpa', () async {

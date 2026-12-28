@@ -1,4 +1,4 @@
--- Skema dari docs/SPEC.md bagian 3.
+-- Skema dari docs/SPEC.md bagian 3, ditambah journal_drafts.
 -- Kolom *_at berisi milidetik sejak epoch, kolom *_on dan date berisi YYYY-MM-DD.
 import 'calendar_date_converter.dart';
 import '../domain/enums.dart';
@@ -37,6 +37,14 @@ CREATE TABLE journals (
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL
 ) AS Journal;
+
+-- Tulisan yang belum disimpan, satu per tanggal. Tidak ikut diekspor.
+CREATE TABLE journal_drafts (
+  date TEXT NOT NULL PRIMARY KEY MAPPED BY `const CalendarDateConverter()`,
+  mood ENUM(Mood) CHECK (mood BETWEEN 0 AND 4),
+  title TEXT NOT NULL,
+  body TEXT NOT NULL
+) AS JournalDraft;
 
 CREATE TABLE sleeps (
   wake_date TEXT NOT NULL PRIMARY KEY MAPPED BY `const CalendarDateConverter()`,

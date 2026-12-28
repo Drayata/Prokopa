@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
 
-/// Kotak pilihan yang berubah hijau saat terpilih. [builder] menerima warna
+/// Kotak pilihan yang berubah warna saat terpilih, bawaannya hijau habit. [builder] menerima warna
 /// isinya.
 class ChoiceTile extends StatelessWidget {
   const ChoiceTile({
@@ -12,6 +12,9 @@ class ChoiceTile extends StatelessWidget {
     required this.radius,
     required this.onTap,
     required this.builder,
+    this.selectedColor = AppColors.habitSelected,
+    this.selectedBorder = AppColors.habitSelectedBorder,
+    this.selectedInk = AppColors.text,
   });
 
   final String label;
@@ -19,15 +22,16 @@ class ChoiceTile extends StatelessWidget {
   final double radius;
   final VoidCallback onTap;
   final Widget Function(Color color) builder;
+  final Color selectedColor;
+  final Color selectedBorder;
+  final Color selectedInk;
 
   @override
   Widget build(BuildContext context) {
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(radius),
       side: BorderSide(
-        color: selected
-            ? AppColors.habitSelectedBorder
-            : AppColors.optionBorder,
+        color: selected ? selectedBorder : AppColors.optionBorder,
       ),
     );
     return Semantics(
@@ -37,13 +41,13 @@ class ChoiceTile extends StatelessWidget {
       onTap: onTap,
       excludeSemantics: true,
       child: Material(
-        color: selected ? AppColors.habitSelected : AppColors.card,
+        color: selected ? selectedColor : AppColors.card,
         shape: shape,
         child: InkWell(
           customBorder: shape,
           onTap: onTap,
           child: Center(
-            child: builder(selected ? AppColors.text : AppColors.textMuted),
+            child: builder(selected ? selectedInk : AppColors.textMuted),
           ),
         ),
       ),

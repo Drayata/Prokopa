@@ -13,9 +13,9 @@ import '../../core/widgets/stroke_icon.dart';
 import '../../data/providers.dart';
 import '../../data/settings_repository.dart';
 import '../../domain/habit_history.dart';
-import '../../domain/sleep.dart';
 import '../habits/habit_day.dart';
 import '../journal/mood_view.dart';
+import '../sleep/sleep_data.dart';
 import 'greeting.dart';
 import 'mountain_painter.dart';
 
@@ -310,14 +310,7 @@ class SleepCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
     final today = ref.watch(todayProvider);
-    final night = ref
-        .watch(sleepsProvider)
-        .value
-        ?.where((sleep) => sleep.wakeDate == today)
-        .firstOrNull;
-    final duration = night == null
-        ? null
-        : sleepDuration(bed: night.bedMinutes, wake: night.wakeMinutes);
+    final duration = ref.watch(sleepDurationProvider(today));
 
     return _SmallCard(
       color: AppColors.card,
@@ -439,7 +432,9 @@ class JournalCard extends ConsumerWidget {
 
     return _SmallCard(
       color: AppColors.journal,
-      onTap: () => context.go('/journal'),
+      onTap: () => context.go(
+        writtenToday ? '/journal/$today' : '/journal/write/$today',
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 2,

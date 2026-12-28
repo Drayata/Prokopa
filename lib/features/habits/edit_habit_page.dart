@@ -84,12 +84,14 @@ class _EditHabitPageState extends ConsumerState<EditHabitPage> {
   }
 
   Future<void> _confirmDelete() async {
-    final confirmed = await showAppSheet<bool>(
+    final confirmed = await showConfirmSheet(
       context,
       title: 'Hapus ${_initial.habit.name}?',
-      children: const [SizedBox(height: 6), _DeleteContent()],
+      message:
+          'Semua catatan habit ini ikut hilang dan tidak bisa dikembalikan.',
+      confirmLabel: 'Hapus',
     );
-    if (!mounted || confirmed != true) return;
+    if (!mounted || !confirmed) return;
     await _run((repository) => repository.delete(widget.id));
   }
 
@@ -231,49 +233,6 @@ class _MenuRow extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _DeleteContent extends StatelessWidget {
-  const _DeleteContent();
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Text(
-            'Semua catatan habit ini ikut hilang dan tidak bisa dikembalikan.',
-            style: paragraphStyle,
-          ),
-        ),
-        const SizedBox(height: 20),
-        Row(
-          spacing: 12,
-          children: [
-            Expanded(
-              child: OutlinedButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Batal'),
-              ),
-            ),
-            Expanded(
-              child: FilledButton(
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(56),
-                  backgroundColor: AppColors.danger,
-                  foregroundColor: AppColors.onDanger,
-                ),
-                onPressed: () => Navigator.of(context).pop(true),
-                child: const Text('Hapus'),
-              ),
-            ),
-          ],
-        ),
-      ],
     );
   }
 }

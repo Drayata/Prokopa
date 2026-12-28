@@ -20,6 +20,9 @@ abstract final class AppIcons {
   static const chevronLeft = 'M15 5l-7 7 7 7';
   static const chevronRight = 'M9 5l7 7-7 7';
   static const pencil = 'M4 20l1-4L16.500 4.500l3 3L8 19zM14 7l3 3';
+  static const chevronDown = 'M5 9l7 7 7-7';
+  static const search =
+      'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16.200 16.200L20 20';
   static const plus = 'M12 5v14M5 12h14';
   static const close = 'M6 6l12 12M18 6L6 18';
   static const check = 'M5 12.500l4.500 4.500L19 7.500';
@@ -84,7 +87,7 @@ class _StrokeIconPainter extends CustomPainter {
 
 final _token = RegExp(r'[A-Za-z]|-?(?:\d*\.\d+|\d+)');
 
-/// shortcut: hanya perintah M L H V C A Z, tambah Q dan S kalau ada ikon yang
+/// shortcut: hanya perintah M L H V C Q A Z, tambah S dan T kalau ada ikon yang
 /// memakainya.
 Path parseSvgPath(String data) {
   final tokens = [for (final match in _token.allMatches(data)) match[0]!];
@@ -118,6 +121,13 @@ Path parseSvgPath(String data) {
         path.cubicTo(
           originX + number(),
           originY + number(),
+          originX + number(),
+          originY + number(),
+          x = originX + number(),
+          y = originY + number(),
+        );
+      case 'Q':
+        path.quadraticBezierTo(
           originX + number(),
           originY + number(),
           x = originX + number(),
