@@ -17,7 +17,7 @@ class HabitRepository {
 
   CalendarDate get _today => CalendarDate.fromDateTime(_clock());
 
-  /// Semua habit termasuk yang diarsipkan, urut `sort_order`.
+  /// Semua habit termasuk yang diarsipkan, sesuai urutan pengguna.
   Stream<List<HabitWithHistory>> watchAll() => _db
       .customSelect(
         'SELECT 1',
@@ -29,9 +29,7 @@ class HabitRepository {
   // shortcut: memuat seluruh riwayat tiap kali ada perubahan, batasi per
   // rentang tanggal kalau daftar mulai terasa lambat.
   Future<List<HabitWithHistory>> _loadAll() => _db.transaction(() async {
-    final habits = await (_db.select(
-      _db.habits,
-    )..orderBy([(h) => OrderingTerm.asc(h.sortOrder)])).get();
+    final habits = await _sorted();
     final schedules = <int, Map<CalendarDate, int>>{};
     for (final row in await _db.select(_db.habitSchedules).get()) {
       (schedules[row.habitId] ??= {})[row.effectiveFrom] = row.weekdays;
@@ -50,6 +48,29 @@ class HabitRepository {
           ),
         ),
     ];
+  });
+
+  // `id` menentukan urutan kalau file impor punya `sort_order` yang sama.
+  Future<List<Habit>> _sorted() =>
+      (_db.select(_db.habits)..orderBy([
+            (h) => OrderingTerm.asc(h.sortOrder),
+            (h) => OrderingTerm.asc(h.id),
+          ]))
+          .get();
+
+  /// Mengurutkan ulang habit yang tampil. Habit yang tidak ada di [ids], karena
+  /// tidak terjadwal atau diarsipkan, tetap di posisinya.
+  Future<void> reorder(List<int> ids) => _db.transaction(() async {
+    final moved = ids.toSet();
+    final current = [for (final habit in await _sorted()) habit.id];
+    if (moved.length != ids.length || !current.toSet().containsAll(moved)) {
+      throw ArgumentError.value(ids, 'ids', 'Ganda atau tidak dikenal');
+    }
+    final next = ids.iterator;
+    for (final (index, id) in current.indexed) {
+      final placed = moved.contains(id) ? (next..moveNext()).current : id;
+      await _write(placed, HabitsCompanion(sortOrder: Value(index)));
+    }
   });
 
   /// Jadwal awal setiap hari mulai hari ini. Mengembalikan id habit.

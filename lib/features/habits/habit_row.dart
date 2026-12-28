@@ -1,5 +1,4 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
@@ -9,17 +8,22 @@ import 'category_view.dart';
 import 'flame.dart';
 import 'habit_day.dart';
 
-/// Ketuk untuk mencentang, tahan 500 ms untuk membuka edit.
+/// Ketuk untuk mencentang, tahan 500 ms untuk membuka edit, geser ikonnya untuk
+/// memindahkan. Harus berada di dalam [SliverReorderableList].
 class HabitRow extends StatefulWidget {
   const HabitRow({
     super.key,
     required this.data,
+    required this.index,
     required this.tab,
     required this.onToggle,
     required this.onEdit,
   });
 
   final HabitRowData data;
+
+  /// Posisi di daftar.
+  final int index;
   final HabitTab tab;
   final VoidCallback onToggle;
 
@@ -63,91 +67,131 @@ class _HabitRowState extends State<HabitRow>
     final onEdit = widget.onEdit;
 
     return Semantics(
-      container: true,
+      // Bukan `container`, supaya menyatu dengan aksi pindah dari daftarnya.
       label: habit.name,
       value: _meta,
       checked: done,
       onTap: widget.onToggle,
-      customSemanticsActions: {
-        const CustomSemanticsAction(label: 'Edit habit'): ?onEdit,
-      },
+      onLongPress: onEdit,
+      onLongPressHint: onEdit == null ? null : 'Edit habit',
       excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: widget.onToggle,
-        onLongPressDown: onEdit == null ? null : (_) => _hold.forward(from: 0),
-        onLongPressCancel: onEdit == null ? null : _release,
-        onLongPress: onEdit == null
-            ? null
-            : () {
-                Feedback.forLongPress(context);
-                _release();
-                onEdit();
-              },
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: AnimatedBuilder(
-                animation: _hold,
-                builder: (context, child) => FractionallySizedBox(
-                  alignment: Alignment.centerLeft,
-                  widthFactor: _hold.value,
-                  child: child,
-                ),
-                child: const ColoredBox(color: AppColors.habitHold),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: AnimatedBuilder(
+              animation: _hold,
+              builder: (context, child) => FractionallySizedBox(
+                alignment: Alignment.centerLeft,
+                widthFactor: _hold.value,
+                child: child,
               ),
+              child: const ColoredBox(color: AppColors.habitHold),
             ),
-            Container(
-              constraints: const BoxConstraints(minHeight: 76),
-              padding: const EdgeInsets.fromLTRB(14, 8, 16, 8),
+          ),
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 76),
+            child: IntrinsicHeight(
               child: Row(
-                spacing: 12,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: done ? AppColors.habitCircle : AppColors.cardInner,
-                    ),
-                    child: StrokeIcon(
-                      habit.category.icon,
-                      color: done
-                          ? AppColors.habitIcon
-                          : AppColors.textSecondary,
-                      size: 21,
+                  // Sentuhan ikon dipisah: menahannya tidak boleh membuka edit,
+                  // karena itu awal dari menggeser.
+                  ReorderableDragStartListener(
+                    index: widget.index,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: widget.onToggle,
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 14, right: 12),
+                        child: Center(
+                          child: _CategoryCircle(
+                            icon: habit.category.icon,
+                            done: done,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 1,
-                      children: [
-                        Text(
-                          habit.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: text.titleMedium,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: widget.onToggle,
+                      onLongPressDown: onEdit == null
+                          ? null
+                          : (_) => _hold.forward(from: 0),
+                      onLongPressCancel: onEdit == null ? null : _release,
+                      onLongPress: onEdit == null
+                          ? null
+                          : () {
+                              Feedback.forLongPress(context);
+                              _release();
+                              onEdit();
+                            },
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(0, 8, 16, 8),
+                        child: Row(
+                          spacing: 12,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                spacing: 1,
+                                children: [
+                                  Text(
+                                    habit.name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: text.titleMedium,
+                                  ),
+                                  Text(
+                                    _meta,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: text.bodyMedium!.copyWith(
+                                      color: AppColors.textMuted,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (flame > 0) Flame(level: flame),
+                            _CheckCircle(done: done),
+                          ],
                         ),
-                        Text(
-                          _meta,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: text.bodyMedium!.copyWith(
-                            color: AppColors.textMuted,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
-                  if (flame > 0) Flame(level: flame),
-                  _CheckCircle(done: done),
                 ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CategoryCircle extends StatelessWidget {
+  const _CategoryCircle({required this.icon, required this.done});
+
+  final String icon;
+  final bool done;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 44,
+      height: 44,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: done ? AppColors.habitCircle : AppColors.cardInner,
+      ),
+      child: StrokeIcon(
+        icon,
+        color: done ? AppColors.habitIcon : AppColors.textSecondary,
+        size: 21,
       ),
     );
   }

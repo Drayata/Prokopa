@@ -67,7 +67,7 @@ class HabitsPage extends ConsumerWidget {
   }
 }
 
-class _DayView extends ConsumerWidget {
+class _DayView extends ConsumerStatefulWidget {
   const _DayView({
     required this.day,
     required this.tab,
@@ -81,75 +81,158 @@ class _DayView extends ConsumerWidget {
   final ValueChanged<HabitTab> onTab;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final isToday = tab == HabitTab.today;
-    final padding = MediaQuery.viewPaddingOf(context);
+  ConsumerState<_DayView> createState() => _DayViewState();
+}
 
-    return ListView(
-      padding: EdgeInsets.fromLTRB(20, padding.top, 20, 190 + padding.bottom),
-      children: [
-        TabHeader(title: 'Habit', note: formatWeekday(day.date)),
-        const SizedBox(height: 14),
-        PairSwitch(
-          labels: const ('Kemarin', 'Hari ini'),
-          isSecond: isToday,
-          firstDotLabel: yesterdayHasGap ? 'ada yang belum dicatat' : null,
-          onChanged: (second) =>
-              onTab(second ? HabitTab.today : HabitTab.yesterday),
-        ),
-        const SizedBox(height: 14),
-        if (day.rows.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 48),
-            child: Text(
-              isToday
-                  ? 'Tidak ada jadwal hari ini'
-                  : 'Tidak ada jadwal kemarin',
-              textAlign: TextAlign.center,
-              style: paragraphStyle,
-            ),
-          )
-        else ...[
-          _Progress(day: day),
-          const SizedBox(height: 18),
-          Material(
-            color: AppColors.card,
-            clipBehavior: Clip.antiAlias,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadius.listCard),
-              side: const BorderSide(color: AppColors.cardBorder),
-            ),
-            child: Column(
-              children: [
-                for (final (index, row) in day.rows.indexed) ...[
-                  if (index > 0)
-                    const Divider(height: 1, color: AppColors.cardBorder),
-                  HabitRow(
-                    key: ValueKey(row.habit.id),
-                    data: row,
-                    tab: tab,
-                    onToggle: () => trySave(
-                      context,
-                      () => ref
-                          .read(habitRepositoryProvider)
-                          .setDone(row.habit.id, day.date, done: !row.done),
-                    ),
-                    onEdit: row.habit.archivedOn != null
-                        ? null
-                        : () => context.go('/habits/${row.habit.id}'),
+class _DayViewState extends ConsumerState<_DayView> {
+  /// Urutan setelah digeser, dipakai sampai database mengirim urutan barunya
+  /// supaya baris tidak sempat melompat balik.
+  List<HabitRowData>? _reordered;
+
+  @override
+  void didUpdateWidget(_DayView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.day != widget.day) _reordered = null;
+  }
+
+  Future<void> _reorder(int from, int to) async {
+    if (from == to) return;
+    final rows = [...(_reordered ?? widget.day.rows)];
+    rows.insert(to, rows.removeAt(from));
+    setState(() => _reordered = rows);
+    final saved = await trySave(
+      context,
+      () => ref.read(habitRepositoryProvider).reorder([
+        for (final row in rows) row.habit.id,
+      ]),
+    );
+    if (!saved && mounted) setState(() => _reordered = null);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final day = widget.day;
+    final isToday = widget.tab == HabitTab.today;
+    final padding = MediaQuery.viewPaddingOf(context);
+    final rows = _reordered ?? day.rows;
+    const radius = Radius.circular(AppRadius.listCard);
+
+    return CustomScrollView(
+      slivers: [
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(20, padding.top, 20, 0),
+          sliver: SliverList.list(
+            children: [
+              TabHeader(title: 'Habit', note: formatWeekday(day.date)),
+              const SizedBox(height: 14),
+              PairSwitch(
+                labels: const ('Kemarin', 'Hari ini'),
+                isSecond: isToday,
+                firstDotLabel: widget.yesterdayHasGap
+                    ? 'ada yang belum dicatat'
+                    : null,
+                onChanged: (second) =>
+                    widget.onTab(second ? HabitTab.today : HabitTab.yesterday),
+              ),
+              const SizedBox(height: 14),
+              if (rows.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 48),
+                  child: Text(
+                    isToday
+                        ? 'Tidak ada jadwal hari ini'
+                        : 'Tidak ada jadwal kemarin',
+                    textAlign: TextAlign.center,
+                    style: paragraphStyle,
                   ),
-                ],
+                )
+              else ...[
+                _Progress(day: day),
+                const SizedBox(height: 18),
               ],
+            ],
+          ),
+        ),
+        if (rows.isNotEmpty) ...[
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            sliver: DecoratedSliver(
+              decoration: const BoxDecoration(
+                color: AppColors.card,
+                borderRadius: BorderRadius.all(radius),
+              ),
+              sliver: DecoratedSliver(
+                position: DecorationPosition.foreground,
+                decoration: BoxDecoration(
+                  borderRadius: const BorderRadius.all(radius),
+                  border: Border.all(color: AppColors.cardBorder),
+                ),
+                sliver: SliverReorderableList(
+                  itemCount: rows.length,
+                  onReorderItem: _reorder,
+                  proxyDecorator: (child, _, _) => Material(
+                    color: AppColors.cardInner,
+                    elevation: 8,
+                    borderRadius: const BorderRadius.all(radius),
+                    clipBehavior: Clip.antiAlias,
+                    child: child,
+                  ),
+                  itemBuilder: (context, index) {
+                    final row = rows[index];
+                    return ClipRRect(
+                      key: ValueKey(row.habit.id),
+                      borderRadius: BorderRadius.vertical(
+                        top: index == 0 ? radius : Radius.zero,
+                        bottom: index == rows.length - 1 ? radius : Radius.zero,
+                      ),
+                      child: Column(
+                        children: [
+                          if (index > 0)
+                            const Divider(
+                              height: 1,
+                              color: AppColors.cardBorder,
+                            ),
+                          HabitRow(
+                            data: row,
+                            index: index,
+                            tab: widget.tab,
+                            onToggle: () => trySave(
+                              context,
+                              () => ref
+                                  .read(habitRepositoryProvider)
+                                  .setDone(
+                                    row.habit.id,
+                                    day.date,
+                                    done: !row.done,
+                                  ),
+                            ),
+                            onEdit: row.habit.archivedOn != null
+                                ? null
+                                : () => context.go('/habits/${row.habit.id}'),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
             ),
           ),
-          const SizedBox(height: 14),
-          Text(
-            isToday ? 'Tahan untuk edit' : 'Bisa diisi sampai 23.59 malam ini',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyMedium!
-                .copyWith(color: AppColors.textMuted),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+            sliver: SliverToBoxAdapter(
+              child: Text(
+                isToday
+                    ? 'Tahan untuk edit, geser ikon untuk mengurutkan'
+                    : 'Bisa diisi sampai 23.59 malam ini',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium!
+                    .copyWith(color: AppColors.textMuted),
+              ),
+            ),
           ),
         ],
+        SliverPadding(padding: EdgeInsets.only(top: 190 + padding.bottom)),
       ],
     );
   }

@@ -106,6 +106,8 @@ Catatan:
 
 **Daftar.** Hanya habit yang terjadwal pada tab yang dipilih, ditambah habit yang sudah dicentang hari itu. Di tab "Kemarin" tombol + disembunyikan. Titik hijau di tab "Kemarin" tampil kalau ada habit terjadwal kemarin yang belum dicentang.
 
+**Mengurutkan.** Geser ikon kategori ke atas atau ke bawah, di tab mana pun. Urutannya berlaku di semua layar dan ikut diekspor. Habit yang sedang tidak tampil tetap di posisinya. Pembaca layar memakai aksi semantik untuk memindahkan. Menahan ikon tidak membuka edit.
+
 **Target.** Hanya teks keterangan. Tidak dihitung.
 
 **Mengubah jadwal.** Berlaku mulai hari ini. Simpan sebagai baris baru di `habit_schedules`, atau timpa baris hari ini kalau sudah ada. Minimal satu hari harus dipilih.

@@ -132,13 +132,102 @@ void main() {
 
     tester.binding.renderViews.first.owner!.semanticsOwner!.performAction(
       row.id,
-      SemanticsAction.customAction,
-      CustomSemanticsAction.getIdentifier(
-        const CustomSemanticsAction(label: 'Edit habit'),
-      ),
+      SemanticsAction.longPress,
     );
     await tester.pumpAndSettle();
     expect(find.text('Edit habit'), findsOneWidget);
+  });
+
+  /// Nama habit di layar dari atas ke bawah.
+  List<String> shown(WidgetTester tester) => [
+    for (final row in tester.widgetList<HabitRow>(find.byType(HabitRow)))
+      row.data.habit.name,
+  ];
+
+  Offset icon(WidgetTester tester, String name) {
+    final row = find.ancestor(
+      of: find.text(name),
+      matching: find.byType(HabitRow),
+    );
+    return tester.getCenter(row) -
+        Offset(tester.getSize(row).width / 2 - 36, 0);
+  }
+
+  Future<List<String>> stored() async => [
+    for (final item in await habits.watchAll().first) item.habit.name,
+  ];
+
+  testWidgets('menggeser ikon memindahkan habit', (tester) async {
+    for (final name in ['A', 'B', 'C']) {
+      await seed(name);
+    }
+    await open(tester);
+    final gesture = await tester.startGesture(icon(tester, 'A'));
+    for (var i = 0; i < 9; i++) {
+      await gesture.moveBy(const Offset(0, 10));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await tester.pump(const Duration(milliseconds: 300));
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(shown(tester), ['B', 'A', 'C']);
+    expect(await stored(), ['B', 'A', 'C']);
+    expect((await habits.watchAll().first).first.history.doneDates, isEmpty);
+
+    // Urutan yang sama berlaku di tab Kemarin.
+    await tester.tap(find.text('Kemarin'));
+    await tester.pumpAndSettle();
+    expect(shown(tester), ['B', 'A', 'C']);
+  });
+
+  testWidgets('ikon tetap bisa diketuk dan menahannya tidak membuka edit', (
+    tester,
+  ) async {
+    await seed('A');
+    await open(tester);
+    await tester.tapAt(icon(tester, 'A'));
+    await tester.pumpAndSettle();
+    expect((await only()).history.doneDates, {_dec(24)});
+
+    final gesture = await tester.startGesture(icon(tester, 'A'));
+    await tester.pump(const Duration(milliseconds: 800));
+    expect(find.text('Edit habit'), findsNothing);
+    await gesture.cancel();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('menggeser di luar ikon menggulir halaman', (tester) async {
+    for (var i = 0; i < 12; i++) {
+      await seed('Habit $i');
+    }
+    await open(tester);
+    final before = await stored();
+    final top = tester.getTopLeft(find.text('Habit 2')).dy;
+    await tester.drag(find.text('Habit 2'), const Offset(0, -120));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.text('Habit 2')).dy, lessThan(top));
+    expect(await stored(), before);
+  });
+
+  testWidgets('pembaca layar bisa memindahkan habit', (tester) async {
+    await seed('A');
+    await seed('B');
+    await open(tester);
+    final row = tester.getSemantics(find.text('A'));
+    final actions = row.getSemanticsData().customSemanticsActionIds!;
+    final down = actions.firstWhere(
+      (id) => CustomSemanticsAction.getAction(id)!.label == 'Turunkan',
+      orElse: () => fail(
+        '${actions.map((id) => CustomSemanticsAction.getAction(id)!.label)}',
+      ),
+    );
+    tester.binding.renderViews.first.owner!.semanticsOwner!.performAction(
+      row.id,
+      SemanticsAction.customAction,
+      down,
+    );
+    await tester.pumpAndSettle();
+    expect(await stored(), ['B', 'A']);
   });
 
   testWidgets('edit jadwal dan target', (tester) async {

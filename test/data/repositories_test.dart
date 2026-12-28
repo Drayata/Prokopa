@@ -221,6 +221,23 @@ void main() {
       await habits.setDone(id, _dec(24), done: true);
       await expectation;
     });
+
+    test('urutan baru tidak menggeser habit yang tidak tampil', () async {
+      final ids = [
+        for (final name in ['A', 'B', 'C', 'D']) await createHabit(name),
+      ];
+      Future<List<String>> names() async => [
+        for (final item in await habits.watchAll().first) item.habit.name,
+      ];
+      // B tidak tampil. D dipindah ke paling atas.
+      await habits.reorder([ids[3], ids[0], ids[2]]);
+      expect(await names(), ['D', 'B', 'A', 'C']);
+      await createHabit('E');
+      expect(await names(), ['D', 'B', 'A', 'C', 'E']);
+      await expectLater(habits.reorder([ids[0], ids[0]]), throwsArgumentError);
+      await expectLater(habits.reorder([ids[0], 99]), throwsArgumentError);
+      expect(await names(), ['D', 'B', 'A', 'C', 'E']);
+    });
   });
 
   group('jurnal', () {
