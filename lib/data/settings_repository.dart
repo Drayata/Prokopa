@@ -1,5 +1,8 @@
 import 'database.dart';
 
+/// Dihitung per kode Unicode, sama seperti nama habit.
+const userNameMaxLength = 20;
+
 enum SettingKey {
   name('name'),
   onboardingDone('onboarding_done'),
@@ -9,6 +12,8 @@ enum SettingKey {
   const SettingKey(this.column);
 
   final String column;
+
+  static final byColumn = {for (final key in values) key.column: key};
 }
 
 class SettingsRepository {

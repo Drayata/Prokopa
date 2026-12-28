@@ -9,6 +9,8 @@ import '../../core/clock.dart';
 import '../../core/date_format.dart';
 import '../../core/motion.dart';
 import '../../core/save_guard.dart';
+import '../../core/widgets/circle_button.dart';
+import '../../core/widgets/name_avatar.dart';
 import '../../core/widgets/stroke_icon.dart';
 import '../../data/providers.dart';
 import '../../data/settings_repository.dart';
@@ -32,27 +34,7 @@ class DashboardHeader extends ConsumerWidget {
       child: Row(
         spacing: 12,
         children: [
-          if (name.isNotEmpty)
-            ExcludeSemantics(
-              child: Container(
-                width: 44,
-                height: 44,
-                padding: const EdgeInsets.all(8),
-                alignment: Alignment.center,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.journal,
-                ),
-                child: FittedBox(
-                  child: Text(
-                    name.characters.first.toUpperCase(),
-                    style: text.headlineSmall!.copyWith(
-                      color: AppColors.onJournal,
-                    ),
-                  ),
-                ),
-              ),
-            ),
+          if (name.isNotEmpty) NameAvatar(name: name),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -71,6 +53,12 @@ class DashboardHeader extends ConsumerWidget {
                 ),
               ],
             ),
+          ),
+          CircleButton(
+            icon: AppIcons.settings,
+            label: 'Pengaturan',
+            strokeWidth: 1.7,
+            onPressed: () => context.go('/dashboard/settings'),
           ),
         ],
       ),

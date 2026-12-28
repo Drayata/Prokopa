@@ -48,13 +48,15 @@ Future<T?> showAppSheet<T>(
   ),
 );
 
-/// True hanya kalau pengguna menekan tombol [confirmLabel].
+/// True hanya kalau pengguna menekan tombol [confirmLabel]. Tombolnya merah
+/// kalau [isDestructive].
 Future<bool> showConfirmSheet(
   BuildContext context, {
   required String title,
   required String message,
   required String confirmLabel,
   String cancelLabel = 'Batal',
+  bool isDestructive = true,
 }) async =>
     await showAppSheet<bool>(
       context,
@@ -66,7 +68,11 @@ Future<bool> showConfirmSheet(
           child: Text(message, style: paragraphStyle),
         ),
         const SizedBox(height: 20),
-        _ConfirmButtons(cancelLabel: cancelLabel, confirmLabel: confirmLabel),
+        _ConfirmButtons(
+          cancelLabel: cancelLabel,
+          confirmLabel: confirmLabel,
+          isDestructive: isDestructive,
+        ),
       ],
     ) ??
     false;
@@ -75,10 +81,12 @@ class _ConfirmButtons extends StatelessWidget {
   const _ConfirmButtons({
     required this.cancelLabel,
     required this.confirmLabel,
+    required this.isDestructive,
   });
 
   final String cancelLabel;
   final String confirmLabel;
+  final bool isDestructive;
 
   @override
   Widget build(BuildContext context) {
@@ -95,8 +103,12 @@ class _ConfirmButtons extends StatelessWidget {
           child: FilledButton(
             style: FilledButton.styleFrom(
               minimumSize: const Size.fromHeight(56),
-              backgroundColor: AppColors.danger,
-              foregroundColor: AppColors.onDanger,
+              backgroundColor: isDestructive
+                  ? AppColors.danger
+                  : AppColors.habit,
+              foregroundColor: isDestructive
+                  ? AppColors.onDanger
+                  : AppColors.onHabit,
             ),
             onPressed: () => Navigator.of(context).pop(true),
             child: Text(confirmLabel, textAlign: TextAlign.center),

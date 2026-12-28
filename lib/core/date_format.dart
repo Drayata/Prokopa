@@ -8,6 +8,10 @@ String formatWeekday(CalendarDate date) => _format('EEEE, d MMMM', date);
 /// Contoh: "24 Desember".
 String formatDay(CalendarDate date) => _format('d MMMM', date);
 
+/// Contoh: "24 Desember", ditambah tahun kalau bukan tahun ini.
+String formatPastDay(CalendarDate date, {required CalendarDate today}) =>
+    _format(date.year == today.year ? 'd MMMM' : 'd MMMM y', date);
+
 /// Contoh: "24 Des".
 String formatShortDay(CalendarDate date) => _format('d MMM', date);
 

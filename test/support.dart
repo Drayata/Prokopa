@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:prokopa/app/app.dart';
 import 'package:prokopa/core/clock.dart';
+import 'package:prokopa/data/backup_files.dart';
 import 'package:prokopa/data/database.dart';
 import 'package:prokopa/data/providers.dart';
 
@@ -24,6 +25,7 @@ Future<void> pumpApp(
   Size size = const Size(390, 844),
   AppDatabase? database,
   TestClock? clock,
+  BackupFiles files = const BackupFiles(),
 }) async {
   await initializeDateFormatting('id_ID');
   final db = database ?? memoryDatabase();
@@ -37,6 +39,7 @@ Future<void> pumpApp(
       overrides: [
         databaseProvider.overrideWithValue(db),
         clockProvider.overrideWithValue(() => testClock.now),
+        backupFilesProvider.overrideWithValue(files),
       ],
       child: const ProkopaApp(),
     ),

@@ -107,6 +107,12 @@ abstract final class AppColors {
   static const sleepSelected = Color(0xFF2D4865);
   static const sleepSelectedBorder = Color(0xFF8DB4E2);
 
+  static const habitAction = Color(0xFFCDEFB6);
+
+  // Contoh mode terang di Pengaturan.
+  static const lightCard = Color(0xFFC9D0C7);
+  static const lightBar = Color(0xFF457A37);
+
   static const switchOn = Color(0xFF5C9A41);
   static const switchOff = Color(0xFF59645C);
 }

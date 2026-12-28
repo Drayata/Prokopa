@@ -9,6 +9,7 @@ import '../features/habits/habits_page.dart';
 import '../features/journal/journal_editor_page.dart';
 import '../features/journal/journal_page.dart';
 import '../features/journal/journal_read_page.dart';
+import '../features/settings/settings_page.dart';
 import '../features/sleep/sleep_editor_page.dart';
 import '../features/sleep/sleep_page.dart';
 import 'main_shell.dart';
@@ -22,7 +23,13 @@ GoRouter createRouter() {
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => MainShell(shell: shell),
         branches: [
-          _tab('/dashboard', const DashboardPage()),
+          _tab('/dashboard', const DashboardPage(), [
+            GoRoute(
+              path: 'settings',
+              parentNavigatorKey: rootKey,
+              builder: (context, state) => const SettingsPage(),
+            ),
+          ]),
           _tab('/habits', const HabitsPage(), [
             GoRoute(
               path: 'new',

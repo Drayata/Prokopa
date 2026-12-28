@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/clock.dart';
+import 'backup_files.dart';
+import 'backup_repository.dart';
 import 'database.dart';
 import 'habit_repository.dart';
 import 'journal_repository.dart';
@@ -31,6 +33,13 @@ final sleepRepositoryProvider = Provider(
 final settingsRepositoryProvider = Provider(
   (ref) => SettingsRepository(ref.watch(databaseProvider)),
 );
+
+final backupRepositoryProvider = Provider(
+  (ref) =>
+      BackupRepository(ref.watch(databaseProvider), ref.watch(clockProvider)),
+);
+
+final backupFilesProvider = Provider((ref) => const BackupFiles());
 
 final habitsProvider = StreamProvider(
   (ref) => ref.watch(habitRepositoryProvider).watchAll(),

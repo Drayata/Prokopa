@@ -7,6 +7,7 @@ import '../../core/save_guard.dart';
 import '../../core/widgets/app_sheet.dart';
 import '../../core/widgets/circle_button.dart';
 import '../../core/widgets/form_page.dart';
+import '../../core/widgets/menu_row.dart';
 import '../../core/widgets/stroke_icon.dart';
 import '../../data/habit_repository.dart';
 import '../../data/providers.dart';
@@ -145,24 +146,22 @@ class _MenuContent extends StatelessWidget {
           color: AppColors.card,
           borderRadius: BorderRadius.circular(AppRadius.listCard),
           clipBehavior: Clip.antiAlias,
-          child: const Column(
+          child: Column(
             children: [
-              _MenuRow(
-                action: _MenuAction.archive,
+              MenuRow(
                 icon: AppIcons.archive,
-                iconColor: AppColors.habitIcon,
-                circleColor: AppColors.habitCircle,
                 title: 'Arsipkan',
                 note: 'Berhenti dulu, riwayat tetap ada',
+                onTap: () => Navigator.of(context).pop(_MenuAction.archive),
               ),
-              Divider(height: 1, color: AppColors.cardBorder),
-              _MenuRow(
-                action: _MenuAction.delete,
+              const Divider(height: 1, color: AppColors.cardBorder),
+              MenuRow(
                 icon: AppIcons.trash,
                 iconColor: AppColors.dangerIcon,
                 circleColor: AppColors.dangerCircle,
                 title: 'Hapus permanen',
                 note: 'Riwayatnya ikut hilang',
+                onTap: () => Navigator.of(context).pop(_MenuAction.delete),
               ),
             ],
           ),
@@ -173,66 +172,6 @@ class _MenuContent extends StatelessWidget {
           child: const Text('Batal'),
         ),
       ],
-    );
-  }
-}
-
-class _MenuRow extends StatelessWidget {
-  const _MenuRow({
-    required this.action,
-    required this.icon,
-    required this.iconColor,
-    required this.circleColor,
-    required this.title,
-    required this.note,
-  });
-
-  final _MenuAction action;
-  final String icon;
-  final Color iconColor;
-  final Color circleColor;
-  final String title;
-  final String note;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return InkWell(
-      onTap: () => Navigator.of(context).pop(action),
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 76),
-        padding: const EdgeInsets.fromLTRB(14, 8, 16, 8),
-        child: Row(
-          spacing: 12,
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: circleColor,
-              ),
-              child: StrokeIcon(icon, color: iconColor, size: 21),
-            ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 1,
-                children: [
-                  Text(title, style: text.titleMedium),
-                  Text(
-                    note,
-                    style: text.bodyMedium!.copyWith(
-                      color: AppColors.textMuted,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
