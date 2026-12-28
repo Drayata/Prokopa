@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Mulai</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0E1210}
+a{color:#F2F4EF;text-decoration:none}a:hover{color:#FFFFFF}
+button,input{font-family:inherit}
+input::placeholder{color:#8B968D}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #9BDB72;outline-offset:2px}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: linear-gradient(180deg, #1D2420 0%, #111613 46%, #0C100E 100%); color: #F2F4EF; font-family: 'Red Hat Display', system-ui, sans-serif">
+<svg aria-hidden="true" viewBox="0 0 312 184" preserveAspectRatio="xMidYMid slice" style="position: absolute; left: 0; top: 0; width: 390px; height: 300px; border-radius: 0 0 44px 44px; display: block">
+<rect width="312" height="184" fill="#3D5650"></rect>
+<rect y="62" width="312" height="60" fill="#5B7466"></rect>
+<rect y="92" width="312" height="40" fill="#8A9672"></rect>
+<path d="M38 126A118 96 0 0 1 274 126" fill="none" stroke="#F2F4EF" stroke-opacity=".38" stroke-width="1.500" stroke-dasharray="1 6" stroke-linecap="round"></path>
+<path d="M38 126A118 96 0 0 1 274 126" pathLength="100" fill="none" stroke="#F6CF7C" stroke-width="2.500" stroke-linecap="round" stroke-dasharray="19.800 200"></path>
+<circle cx="60" cy="70.200" r="19" fill="#F6CF7C" fill-opacity=".28"></circle>
+<circle cx="60" cy="70.200" r="11" fill="#FBDD98"></circle>
+<path d="M0 112L34 92L62 106L104 78L146 108L178 94L214 112L254 84L312 116V184H0Z" fill="#40584A"></path>
+<path d="M0 124C50 108 104 112 156 122C208 132 262 112 312 122V184H0Z" fill="#2B4133"></path>
+<path d="M168 124C176 132 206 134 196 144C184 156 140 156 150 184H214C196 166 226 154 222 142C218 131 184 132 172 124Z" fill="#C9B67F"></path>
+<path d="M0 142C44 128 96 134 140 152C158 160 160 172 156 184H0Z" fill="#17251C"></path>
+<path d="M312 138C276 134 238 146 224 160C216 168 216 176 218 184H312Z" fill="#1D2E23"></path>
+<path d="M270 142l7-22 7 22zM286 146l9-30 9 30zM256 150l5-16 5 16z" fill="#142018"></path>
+</svg>
+<div style="position: absolute; left: 24px; right: 24px; top: 344px; display: flex; flex-direction: column; gap: 6px"><h1 style="margin: 0; font-size: 40px; line-height: 46px; font-weight: 700; letter-spacing: -.5px">Prokopa</h1><p style="margin: 0; font-size: 17px; line-height: 25px; color: #C3CBC3">Maju sedikit, setiap hari.</p></div>
+<div style="position: absolute; left: 24px; right: 24px; top: 462px; display: flex; flex-direction: column; gap: 8px"><label for="panggilan" style="font-size: 14px; line-height: 18px; font-weight: 600">Nama panggilan</label><input id="panggilan" type="text" autocomplete="nickname" value="{{ name }}" onChange="{{ typeName }}" placeholder="Tulis namamu" style="height: 56px; box-sizing: border-box; border-radius: 18px; border: 1px solid rgba(255,255,255,.14); background: #1C231F; color: #F2F4EF; padding: 0 16px; font-size: 17px; font-weight: 500"></div>
+<div style="position: absolute; left: 20px; right: 20px; bottom: 28px; display: flex; flex-direction: column; gap: 6px"><a href="BuatHabit.dc.html" style="height: 60px; border-radius: 30px; background: #65A848; color: #0C100E; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700">Buat habit pertama</a><a href="DashboardKosong.dc.html" style="height: 48px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; color: #C3CBC3">Nanti saja</a></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { name: 'Raka' }; }
+  renderVals() { return { name: this.state.name, typeName: (e) => this.setState({ name: e.target.value.slice(0, 20) }) }; }
+}
+</script>
+</body>
+</html>

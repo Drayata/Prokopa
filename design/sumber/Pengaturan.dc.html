@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Pengaturan</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0E1210}
+a{color:#F2F4EF;text-decoration:none}a:hover{color:#FFFFFF}
+button,input{font-family:inherit}
+input::placeholder{color:#8B968D}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #9BDB72;outline-offset:2px}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: linear-gradient(180deg, #1D2420 0%, #111613 46%, #0C100E 100%); color: #F2F4EF; font-family: 'Red Hat Display', system-ui, sans-serif">
+<div style="position: absolute; inset: 0; box-sizing: border-box; padding: 40px 20px 0; display: flex; flex-direction: column; gap: 28px">
+<header style="display: flex; align-items: center; justify-content: space-between">
+<a href="Main.dc.html" aria-label="Kembali" style="width: 48px; height: 48px; box-sizing: border-box; border-radius: 50%; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.05); display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></a>
+<h1 style="margin: 0; font-size: 20px; line-height: 25px; font-weight: 600">Pengaturan</h1>
+<div style="width: 48px"></div>
+</header>
+
+<section style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; padding: 0 4px; font-size: 16px; line-height: 20px; font-weight: 600"><label for="nama-user">Nama panggilan</label></h2>
+<div style="height: 76px; box-sizing: border-box; border-radius: 22px; border: 1px solid rgba(255,255,255,.08); background: #1C231F; padding: 0 14px; display: flex; align-items: center; gap: 12px">
+<span aria-hidden="true" style="flex: none; width: 44px; height: 44px; border-radius: 50%; background: #E9B44C; color: #1A1408; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700">{{ initial }}</span>
+<input id="nama-user" type="text" autocomplete="nickname" value="{{ name }}" onChange="{{ typeName }}" onBlur="{{ keepName }}" placeholder="Tulis namamu" style="flex: 1; min-width: 0; height: 48px; box-sizing: border-box; border-radius: 14px; border: 1px solid rgba(255,255,255,.14); background: #111613; color: #F2F4EF; padding: 0 14px; font-size: 16px; font-weight: 600">
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; padding: 0 4px; font-size: 16px; line-height: 20px; font-weight: 600">Tampilan</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<button aria-pressed="true" style="padding: 12px 12px 14px; border-radius: 22px; border: 1px solid #7DBB5C; background: #36552B; color: #F2F4EF; display: flex; flex-direction: column; gap: 12px; text-align: left">
+<span aria-hidden="true" style="width: 100%; height: 104px; box-sizing: border-box; border-radius: 14px; background: #111613; padding: 12px; display: flex; flex-direction: column; gap: 8px"><span style="width: 56px; height: 8px; border-radius: 4px; background: #F2F4EF"></span><span style="flex: 1; border-radius: 9px; background: #29332D"></span><span style="width: 70%; height: 8px; border-radius: 4px; background: #6DB24E"></span></span>
+<span style="display: flex; flex-direction: column; padding: 0 2px"><span style="font-size: 15px; line-height: 20px; font-weight: 600">Gelap</span><span style="font-size: 13px; line-height: 18px; color: #DDE3D8">Dipakai</span></span>
+</button>
+<button disabled="{{ yes }}" aria-pressed="false" style="padding: 12px 12px 14px; border-radius: 22px; border: 1px solid rgba(255,255,255,.1); background: #1C231F; color: #B7C0B7; display: flex; flex-direction: column; gap: 12px; text-align: left">
+<span aria-hidden="true" style="width: 100%; height: 104px; box-sizing: border-box; border-radius: 14px; background: #F2F4EF; padding: 12px; display: flex; flex-direction: column; gap: 8px; opacity: .55"><span style="width: 56px; height: 8px; border-radius: 4px; background: #1C231F"></span><span style="flex: 1; border-radius: 9px; background: #C9D0C7"></span><span style="width: 70%; height: 8px; border-radius: 4px; background: #457A37"></span></span>
+<span style="display: flex; flex-direction: column; padding: 0 2px"><span style="font-size: 15px; line-height: 20px; font-weight: 600">Terang</span><span style="font-size: 13px; line-height: 18px; color: #A9B3AA">Segera hadir</span></span>
+</button>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; padding: 0 4px; font-size: 16px; line-height: 20px; font-weight: 600">Data</h2>
+<div style="border-radius: 22px; border: 1px solid rgba(255,255,255,.08); background: #1C231F; overflow: hidden">
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="3">
+<button onClick="{{ r.tap }}" style="width: 100%; height: 76px; box-sizing: border-box; border: 0; border-top: {{ r.rule }}; background: transparent; color: #F2F4EF; padding: 0 16px 0 14px; display: flex; align-items: center; gap: 12px; text-align: left">
+<span aria-hidden="true" style="flex: none; width: 44px; height: 44px; border-radius: 50%; background: #2F4A27; color: #B9E59B; display: flex; align-items: center; justify-content: center"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><path d="{{ r.icon }}"></path></svg></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; line-height: 20px; font-weight: 600">{{ r.label }}</span><span style="font-size: 13px; line-height: 18px; color: #A9B3AA">{{ r.meta }}</span></span>
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A9B3AA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M9 5l7 7-7 7"></path></svg>
+</button>
+</sc-for>
+</div>
+</section>
+</div>
+
+<sc-if value="{{ askImport }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 6; background: rgba(6,9,7,.68); display: flex; align-items: flex-end">
+<section aria-label="Konfirmasi impor" style="flex: 1; min-width: 0; margin: 0 12px 12px; box-sizing: border-box; border-radius: 32px; border: 1px solid rgba(255,255,255,.16); background: #29332D; padding: 24px 16px 16px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 0 4px"><h2 style="margin: 0; font-size: 20px; line-height: 25px; font-weight: 700">Ganti data di HP ini?</h2><p style="margin: 0; font-size: 15px; line-height: 22px; color: #C3CBC3">Habit, jurnal, dan jam tidur yang ada akan diganti dengan isi file backup.</p></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<button onClick="{{ cancel }}" style="height: 56px; padding: 0; border-radius: 28px; border: 1px solid rgba(255,255,255,.14); background: #1C231F; color: #F2F4EF; font-size: 15px; font-weight: 600">Batal</button>
+<button onClick="{{ restore }}" style="height: 56px; padding: 0; border-radius: 28px; border: 0; background: #65A848; color: #0C100E; font-size: 15px; font-weight: 700">Pilih file</button>
+</div>
+</section>
+</div>
+</sc-if>
+<sc-if value="{{ askExport }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 6; background: rgba(6,9,7,.68); display: flex; align-items: flex-end">
+<section aria-label="Konfirmasi ekspor" style="flex: 1; min-width: 0; margin: 0 12px 12px; box-sizing: border-box; border-radius: 32px; border: 1px solid rgba(255,255,255,.16); background: #29332D; padding: 24px 16px 16px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 0 4px"><h2 style="margin: 0; font-size: 20px; line-height: 25px; font-weight: 700">Simpan file backup?</h2><p style="margin: 0; font-size: 15px; line-height: 22px; color: #C3CBC3">Isinya termasuk jurnal, dan bisa dibaca siapa pun yang memegang filenya.</p></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<button onClick="{{ cancel }}" style="height: 56px; padding: 0; border-radius: 28px; border: 1px solid rgba(255,255,255,.14); background: #1C231F; color: #F2F4EF; font-size: 15px; font-weight: 600">Batal</button>
+<button onClick="{{ backup }}" style="height: 56px; padding: 0; border-radius: 28px; border: 0; background: #65A848; color: #0C100E; font-size: 15px; font-weight: 700">Simpan</button>
+</div>
+</section>
+</div>
+</sc-if>
+<sc-if value="{{ showArchive }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 6; background: rgba(6,9,7,.68); display: flex; align-items: flex-end">
+<section aria-label="Habit diarsipkan" style="flex: 1; min-width: 0; margin: 0 12px 12px; box-sizing: border-box; border-radius: 32px; border: 1px solid rgba(255,255,255,.16); background: #29332D; padding: 24px 16px 16px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 0 4px"><h2 style="margin: 0; font-size: 20px; line-height: 25px; font-weight: 700">Habit diarsipkan</h2></div>
+<sc-if value="{{ hasArchive }}" hint-placeholder-val="{{ true }}"><div style="height: 76px; box-sizing: border-box; border-radius: 22px; background: #1C231F; padding: 0 14px 0 18px; display: flex; align-items: center; justify-content: space-between"><span style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; line-height: 20px; font-weight: 600">Belajar gitar</span><span style="font-size: 13px; line-height: 18px; color: #A9B3AA">sejak 30 November</span></span><button onClick="{{ unarchive }}" style="height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: #2F4A27; color: #CDEFB6; font-size: 14px; font-weight: 700">Pulihkan</button></div></sc-if>
+<sc-if value="{{ noArchive }}" hint-placeholder-val="{{ false }}"><div style="padding: 0 4px; font-size: 15px; line-height: 22px; color: #C3CBC3">Tidak ada habit yang diarsipkan.</div></sc-if>
+<button onClick="{{ cancel }}" style="height: 56px; padding: 0; border-radius: 28px; border: 1px solid rgba(255,255,255,.14); background: #1C231F; color: #F2F4EF; font-size: 15px; font-weight: 600">Tutup</button>
+</section>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { name: 'Raka', saved: 'Raka', sheet: null, archived: 1, exported: false, restored: false };
+  }
+  renderVals() {
+    const { name, saved, sheet, archived, exported, restored } = this.state;
+    return {
+      yes: true,
+      name,
+      initial: (name.trim() || saved).charAt(0).toUpperCase(),
+      typeName: (e) => this.setState({ name: e.target.value.slice(0, 20) }),
+      // nama kosong kembali ke nama terakhir
+      keepName: () => this.setState((s) => { const v = s.name.trim() || s.saved; return { name: v, saved: v }; }),
+      askImport: sheet === 'import', askExport: sheet === 'export', showArchive: sheet === 'archive',
+      hasArchive: archived > 0, noArchive: archived === 0,
+      unarchive: () => this.setState({ archived: 0 }),
+      cancel: () => this.setState({ sheet: null }),
+      restore: () => this.setState({ sheet: null, restored: true }),
+      backup: () => this.setState({ sheet: null, exported: true }),
+      rows: [
+        { label: 'Habit diarsipkan', meta: archived ? archived + ' habit' : 'Tidak ada', rule: '0 solid transparent', icon: 'M4 7.500h16V20H4zM3 4h18v3.500H3zM9.500 11.500h5', tap: () => this.setState({ sheet: 'archive' }) },
+        { label: 'Ekspor data', meta: exported ? 'Terakhir: hari ini, 24 Desember' : 'Simpan semua data ke satu file', rule: '1px solid rgba(255,255,255,.08)', icon: 'M12 15V4M7.500 8.500L12 4l4.500 4.500M4 15v3.500A1.500 1.500 0 0 0 5.500 20h13a1.500 1.500 0 0 0 1.500-1.500V15', tap: () => this.setState({ sheet: 'export' }) },
+        { label: 'Impor data', meta: restored ? 'Dipulihkan hari ini, 24 Desember' : 'Pulihkan dari file backup', rule: '1px solid rgba(255,255,255,.08)', icon: 'M12 4v11M7.500 10.500L12 15l4.500-4.500M4 15v3.500A1.500 1.500 0 0 0 5.500 20h13a1.500 1.500 0 0 0 1.500-1.500V15', tap: () => this.setState({ sheet: 'import' }) }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

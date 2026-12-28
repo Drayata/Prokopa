@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Buat habit</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0E1210}
+a{color:#F2F4EF;text-decoration:none}a:hover{color:#FFFFFF}
+button,input{font-family:inherit}
+input::placeholder{color:#8B968D}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #9BDB72;outline-offset:2px}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: linear-gradient(180deg, #1D2420 0%, #111613 46%, #0C100E 100%); color: #F2F4EF; font-family: 'Red Hat Display', system-ui, sans-serif">
+<div style="position: absolute; inset: 0; box-sizing: border-box; padding: 40px 20px 0; display: flex; flex-direction: column; gap: 20px">
+<header style="display: flex; align-items: center; justify-content: space-between">
+<sc-if value="{{ alone }}" hint-placeholder-val="{{ true }}"><a href="DaftarHabit.dc.html" aria-label="Tutup" style="width: 48px; height: 48px; box-sizing: border-box; border-radius: 50%; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.05); display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></a></sc-if><sc-if value="{{ inside }}" hint-placeholder-val="{{ false }}"><button onClick="{{ close }}" aria-label="Tutup" style="width: 48px; height: 48px; box-sizing: border-box; border-radius: 50%; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.05); padding: 0; color: #F2F4EF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></sc-if>
+<h1 style="margin: 0; font-size: 20px; line-height: 25px; font-weight: 600">Habit baru</h1>
+<div style="width: 48px"></div>
+</header>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="nama" style="font-size: 14px; line-height: 18px; font-weight: 600">Nama habit</label>
+<input id="nama" type="text" value="{{ name }}" onChange="{{ typeName }}" placeholder="Misalnya, jalan kaki sore" style="height: 56px; box-sizing: border-box; border-radius: 18px; border: 1px solid rgba(255,255,255,.14); background: #1C231F; color: #F2F4EF; padding: 0 16px; font-size: 17px; font-weight: 500">
+</div>
+
+<dc-import name="PilihKategori" icon="{{ icon }}" on-pick="{{ pickIcon }}" hint-size="350px,440px"></dc-import>
+</div>
+<sc-if value="{{ alone }}" hint-placeholder-val="{{ true }}"><a href="DaftarHabit.dc.html" style="position: absolute; left: 20px; right: 20px; bottom: 28px; height: 60px; border-radius: 30px; background: #65A848; color: #0C100E; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700">Simpan habit</a></sc-if><sc-if value="{{ inside }}" hint-placeholder-val="{{ false }}"><button onClick="{{ save }}" disabled="{{ empty }}" style="position: absolute; left: 20px; right: 20px; bottom: 28px; height: 60px; border-radius: 30px; background: #65A848; color: #0C100E; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; border: 0; padding: 0; opacity: {{ saveFade }}">Simpan habit</button></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"habit":{"editor":null},"onClose":{"editor":null},"onSave":{"editor":null},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { name: null, icon: 'M6.500 7v10M17.500 7v10M3.500 9.500v5M20.500 9.500v5M6.500 12h11' };
+  }
+  renderVals() {
+    const s = this.state;
+    const inside = !!this.props.onSave;
+    const name = s.name ?? (inside ? '' : 'Jalan kaki sore');
+    return {
+      alone: !inside, inside, empty: !name.trim(), saveFade: name.trim() ? 1 : 0.45,
+      close: () => this.props.onClose && this.props.onClose(),
+      save: () => this.props.onSave && this.props.onSave({ name: name.trim(), icon: s.icon }),
+      name,
+      typeName: (e) => this.setState({ name: e.target.value }),
+      icon: s.icon,
+      pickIcon: (d) => this.setState({ icon: d })
+    };
+  }
+}
+</script>
+</body>
+</html>

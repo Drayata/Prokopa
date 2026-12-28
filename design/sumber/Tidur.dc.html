@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Grafik tidur</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#0E1210}
+a{color:#F2F4EF;text-decoration:none}a:hover{color:#FFFFFF}
+button{font-family:inherit}
+.scroll{scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+a:focus-visible,button:focus-visible{outline:2px solid #B4D0F0;outline-offset:2px}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: linear-gradient(180deg, #1D2420 0%, #111613 46%, #0C100E 100%); color: #F2F4EF; font-family: 'Red Hat Display', system-ui, sans-serif">
+<div class="scroll" style="position: absolute; inset: 0; overflow-y: auto; box-sizing: border-box; padding: 40px 20px 190px; display: flex; flex-direction: column; gap: 14px">
+<header style="flex: none; height: 48px; display: flex; align-items: center; justify-content: space-between">
+<h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 700">Tidur</h1>
+<div style="font-size: 14px; color: #A9B3AA">{{ period }}</div>
+</header>
+
+<div role="group" aria-label="Rentang grafik" style="flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ ranges }}" as="r" hint-placeholder-count="3">
+<button onClick="{{ r.pick }}" aria-pressed="{{ r.on }}" style="height: 48px; padding: 0; border-radius: 24px; border: 1px solid {{ r.line }}; background: {{ r.bg }}; color: {{ r.ink }}; font-size: 14px; font-weight: 600">{{ r.label }}</button>
+</sc-for>
+</div>
+
+<section style="flex: none; border-radius: 24px; border: 1px solid rgba(255,255,255,.08); background: #1C231F; padding: 16px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; justify-content: space-between; align-items: flex-end">
+<div style="display: flex; flex-direction: column"><h2 style="margin: 0; font-size: 14px; line-height: 18px; font-weight: 500; color: #B7C0B7">{{ selName }}</h2><div style="font-size: 30px; line-height: 36px; font-weight: 700">{{ selDur }}</div></div>
+<div style="font-size: 14px; line-height: 18px; font-weight: 600; color: #B4D0F0; padding-bottom: 5px">{{ selRange }}</div>
+</div>
+<div style="position: relative; height: 254px">
+<sc-for list="{{ ticks }}" as="t" hint-placeholder-count="6">
+<div style="position: absolute; left: 0; right: 0; top: {{ t.top }}; height: 0; border-top: 1px solid rgba(255,255,255,.07)"><span style="position: absolute; left: 0; top: -9px; width: 40px; background: #1C231F; font-size: 12px; line-height: 17px; color: #A9B3AA">{{ t.label }}</span></div>
+</sc-for>
+<div onPointerMove="{{ slide }}" style="position: absolute; left: 44px; right: 0; top: 0; bottom: 0; display: grid; grid-template-columns: repeat({{ count }}, minmax(0, 1fr)); touch-action: pan-y">
+<sc-for list="{{ nights }}" as="n" hint-placeholder-count="7">
+<button onClick="{{ n.pick }}" aria-pressed="{{ n.on }}" aria-label="{{ n.aria }}" style="position: relative; height: 254px; padding: 0; border: 0; background: transparent">
+<span style="position: absolute; left: 50%; transform: translateX(-50%); width: {{ barWidth }}; top: {{ n.top }}; height: {{ n.h }}; border-radius: 10px; background: {{ n.fill }}"></span>
+<span style="position: absolute; left: 50%; margin-left: -20px; width: 40px; bottom: 0; text-align: center; font-size: 13px; line-height: 16px; font-weight: {{ n.weight }}; color: {{ n.ink }}">{{ n.label }}</span>
+</button>
+</sc-for>
+</div>
+</div>
+</section>
+
+<section aria-label="{{ avgTitle }}" style="flex: none; border-radius: 24px; border: 1px solid rgba(255,255,255,.08); background: #1C231F; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 16px; line-height: 20px; font-weight: 600">{{ avgTitle }}</h2>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<div style="display: flex; flex-direction: column"><span style="font-size: 20px; line-height: 26px; font-weight: 700">{{ avgDur }}</span><span style="font-size: 13px; line-height: 18px; color: #A9B3AA">durasi</span></div>
+<div style="display: flex; flex-direction: column"><span style="font-size: 20px; line-height: 26px; font-weight: 700">{{ avgBed }}</span><span style="font-size: 13px; line-height: 18px; color: #A9B3AA">mulai tidur</span></div>
+<div style="display: flex; flex-direction: column"><span style="font-size: 20px; line-height: 26px; font-weight: 700">{{ avgWake }}</span><span style="font-size: 13px; line-height: 18px; color: #A9B3AA">bangun</span></div>
+</div>
+</section>
+</div>
+
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 120px; background: linear-gradient(180deg, rgba(12,16,14,0) 0%, rgba(12,16,14,.92) 72%); pointer-events: none"></div>
+<a href="CatatTidur.dc.html" aria-label="Catat jam tidur" style="position: absolute; right: 28px; bottom: 112px; width: 64px; height: 64px; border-radius: 50%; background: #8DB4E2; color: #0F1A27; box-shadow: 0 8px 20px rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></a>
+<nav aria-label="Navigasi utama" style="position: absolute; left: 28px; right: 28px; bottom: 24px; height: 72px; box-sizing: border-box; border-radius: 36px; border: 1px solid rgba(255,255,255,.14); background: rgba(38,46,41,.9); backdrop-filter: blur(16px); padding: 0 9px; display: flex; align-items: center; justify-content: space-between">
+<a href="Main.dc.html" aria-label="Dashboard" style="width: 72px; height: 54px; display: flex; align-items: center; justify-content: center; color: #C3CBC3"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h5a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM15 4h4a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM15 12h4a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1zM5 16h5a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z"></path></svg></a>
+<a href="DaftarHabit.dc.html" aria-label="Habit" style="width: 72px; height: 54px; display: flex; align-items: center; justify-content: center; color: #C3CBC3"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17zM8.300 12.300l2.600 2.600 4.900-5.300"></path></svg></a>
+<a href="DaftarJurnal.dc.html" aria-label="Jurnal" style="width: 72px; height: 54px; display: flex; align-items: center; justify-content: center; color: #C3CBC3"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.500C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500v13"></path></svg></a>
+<a href="Tidur.dc.html" aria-current="page" aria-label="Tidur" style="width: 72px; height: 54px; border-radius: 27px; background: #4B5A50; border: 1px solid rgba(255,255,255,.2); box-sizing: border-box; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.500A8 8 0 1 1 9.500 4a6.500 6.500 0 0 0 10.500 10.500z"></path></svg></a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { count: 7, night: 29 };
+  }
+  renderVals() {
+    // menit dihitung dari pukul 22.00; skala 22.00-08.00 = 220 px, mulai 8 px
+    // 30 malam, 25 November sampai 24 Desember 2026: [mulai tidur, bangun]
+    const names = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    const data = [
+      [80, 480], [95, 500], [120, 495], [150, 570], [135, 590], [70, 470], [85, 490], [60, 475], [110, 480], [100, 505],
+      [165, 580], [140, 565], [75, 485], [65, 495], [90, 460], [105, 490], [125, 510], [155, 585], [120, 575], [55, 480],
+      [70, 500], [95, 475], [85, 495], [100, 490], [140, 560], [130, 600], [60, 480], [90, 470], [50, 500], [70, 505]
+    ].map(([a, b], k) => {
+      const d = new Date(2026, 10, 25 + k);
+      const wd = names[d.getDay()];
+      const date = d.getDate() + (d.getMonth() === 10 ? ' Nov' : ' Des');
+      return { k, a, b, day: d.getDate(), date, wd: wd.slice(0, 3), full: k === 29 ? 'Tadi malam' : wd + ', ' + date };
+    });
+    const y = (m) => 8 + m / 600 * 220;
+    const pad = (n) => String(n).padStart(2, '0');
+    const clock = (m) => { const t = (m + 1320) % 1440; return pad(Math.floor(t / 60)) + '.' + pad(t % 60); };
+    const dur = (d) => Math.floor(d / 60) + 'j ' + pad(d % 60) + 'm';
+    const { count, night: sel } = this.state;
+    const s = data[sel];
+    const start = data.length - count;
+    const shown = data.slice(start);
+    const mean = (get) => Math.round(shown.reduce((t, n) => t + get(n), 0) / count);
+    return {
+      count,
+      barWidth: { 3: '32px', 7: '20px', 30: '6px' }[count],
+      period: count === 30 ? shown[0].date + ' – ' + data[29].date : shown[0].day + '–24 Desember',
+      ranges: [3, 7, 30].map((c) => {
+        const on = c === count;
+        return { label: c + ' hari', on, bg: on ? '#2D4865' : '#1C231F', line: on ? '#8DB4E2' : 'rgba(255,255,255,.1)', ink: on ? '#F2F4EF' : '#A9B3AA', pick: () => this.setState((v) => ({ count: c, night: v.night < 30 - c ? 29 : v.night })) };
+      }),
+      slide: (e) => {
+        if (!e.buttons) return;
+        const box = e.currentTarget.getBoundingClientRect();
+        const i = Math.floor((e.clientX - box.left) / box.width * count);
+        const night = start + Math.max(0, Math.min(count - 1, i));
+        if (night !== this.state.night) this.setState({ night });
+      },
+      avgTitle: 'Rata-rata ' + count + ' malam',
+      avgDur: dur(mean((n) => n.b - n.a)),
+      avgBed: clock(mean((n) => n.a)),
+      avgWake: clock(mean((n) => n.b)),
+      selName: s.full,
+      selDur: dur(s.b - s.a),
+      selRange: clock(s.a) + ' – ' + clock(s.b),
+      ticks: [0, 120, 240, 360, 480, 600].map((m) => ({ top: y(m) + 'px', label: clock(m) })),
+      nights: shown.map(({ k, a, b, day, wd, full }) => ({
+        label: count < 30 ? wd : k % 5 === 4 ? day : '', on: k === sel, aria: full + ', ' + clock(a) + ' sampai ' + clock(b) + ', ' + dur(b - a),
+        top: y(a).toFixed(1) + 'px', h: ((b - a) / 600 * 220).toFixed(1) + 'px',
+        fill: k === sel ? '#A9CBF2' : '#54779F', ink: k === sel ? '#F2F4EF' : '#A9B3AA', weight: k === sel ? 700 : 500,
+        pick: () => this.setState({ night: k })
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Tulis jurnal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0E1210}
+a{color:#F2F4EF;text-decoration:none}a:hover{color:#FFFFFF}
+button,input,textarea{font-family:inherit}
+input::placeholder,textarea::placeholder{color:#8B968D}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #F0C368;outline-offset:2px}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: linear-gradient(180deg, #1D2420 0%, #111613 46%, #0C100E 100%); color: #F2F4EF; font-family: 'Red Hat Display', system-ui, sans-serif">
+<div style="position: absolute; inset: 0; box-sizing: border-box; padding: 40px 20px 0; display: flex; flex-direction: column; gap: 20px">
+<header style="display: flex; align-items: center; justify-content: space-between">
+<a href="DaftarJurnal.dc.html" aria-label="Tutup" style="width: 48px; height: 48px; box-sizing: border-box; border-radius: 50%; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.05); display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
+<button onClick="{{ toggleDates }}" aria-expanded="{{ picking }}" aria-label="{{ dateAria }}" style="height: 48px; padding: 0 16px; border-radius: 24px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.05); color: #F2F4EF; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600">{{ dateLabel }}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"></path></svg></button>
+<div style="width: 48px"></div>
+</header>
+
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h1 style="margin: 0; padding: 0 4px; font-size: 24px; line-height: 30px; font-weight: 700">{{ question }}</h1>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ moods }}" as="m" hint-placeholder-count="5">
+<button onClick="{{ m.pick }}" aria-pressed="{{ m.on }}" style="height: 80px; padding: 0; border-radius: 22px; border: 1px solid {{ m.line }}; background: {{ m.bg }}; color: {{ m.ink }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 13px; line-height: 16px; font-weight: 600"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M9 10v.01M15 10v.01" stroke-width="2.400"></path><path d="{{ m.d }}"></path></svg>{{ m.label }}</button>
+</sc-for>
+</div>
+</div>
+
+<div style="height: 424px; box-sizing: border-box; border-radius: 26px; border: 1px solid rgba(255,255,255,.1); background: #1C231F; padding: 18px; display: flex; flex-direction: column; gap: 8px">
+<input type="text" aria-label="Judul jurnal" value="{{ title }}" onChange="{{ typeTitle }}" placeholder="Judul" style="flex: none; border: 0; padding: 4px 0; background: transparent; color: #F2F4EF; font-size: 21px; line-height: 28px; font-weight: 700; width: 100%; box-sizing: border-box">
+<textarea aria-label="Isi jurnal" onChange="{{ type }}" value="{{ text }}" placeholder="Tulis apa saja" style="flex: 1; border: 0; padding: 0; background: transparent; color: #DDE3D8; font-size: 17px; line-height: 27px; resize: none; width: 100%; box-sizing: border-box"></textarea>
+</div>
+<div style="padding: 0 4px; margin-top: -8px; font-size: 13px; line-height: 18px; color: #A9B3AA">{{ words }}</div>
+</div>
+<a href="DaftarJurnal.dc.html" style="position: absolute; left: 20px; right: 20px; bottom: 28px; height: 60px; border-radius: 30px; background: #E9B44C; color: #1A1408; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700">Simpan jurnal</a>
+<sc-if value="{{ picking }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 20px; right: 20px; top: 98px; z-index: 3; box-sizing: border-box; border-radius: 24px; border: 1px solid rgba(255,255,255,.16); background: #29332D; box-shadow: 0 16px 36px rgba(0,0,0,.5); padding: 8px; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 2px">
+<sc-for list="{{ dates }}" as="d" hint-placeholder-count="8">
+<sc-if value="{{ d.free }}" hint-placeholder-val="{{ true }}"><button onClick="{{ d.pick }}" aria-pressed="{{ d.on }}" aria-label="{{ d.aria }}" style="height: 66px; padding: 0; border: 0; border-radius: 18px; background: {{ d.bg }}; color: {{ d.ink }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px"><span style="font-size: 12px; line-height: 15px; font-weight: 500">{{ d.wd }}</span><span style="font-size: 17px; line-height: 21px; font-weight: 700">{{ d.day }}</span><span style="height: 6px"></span></button></sc-if>
+<sc-if value="{{ d.written }}" hint-placeholder-val="{{ false }}"><a href="BacaJurnal.dc.html" aria-label="{{ d.aria }}" style="height: 66px; border-radius: 18px; color: #A9B3AA; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px"><span style="font-size: 12px; line-height: 15px; font-weight: 500">{{ d.wd }}</span><span style="font-size: 17px; line-height: 21px; font-weight: 700">{{ d.day }}</span><span style="width: 6px; height: 6px; border-radius: 50%; background: #E9B44C"></span></a></sc-if>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    // satu draf per tanggal
+    this.state = { day: 24, picking: false, drafts: { 24: { title: 'Pagi yang tenang', mood: 3, text: 'Bangun sebelum alarm, udara masih dingin. Meditasi sepuluh menit, lalu lanjut belajar selagi rumah masih sepi.' } } };
+  }
+  renderVals() {
+    const { day, picking, drafts } = this.state;
+    const today = 24;
+    const { title, mood, text } = drafts[day] ?? { title: '', mood: null, text: '' };
+    const edit = (change) => this.setState((s) => ({ drafts: { ...s.drafts, [day]: { title: '', mood: null, text: '', ...s.drafts[day], ...change } } }));
+    const names = [['Kam', 'Kamis'], ['Jum', 'Jumat'], ['Sab', 'Sabtu'], ['Min', 'Minggu'], ['Sen', 'Senin'], ['Sel', 'Selasa'], ['Rab', 'Rabu']];
+    const nameOf = (d) => names[(d - 17) % 7];
+    const written = [17, 19, 21, 22, 23];
+    const n = text.trim() ? text.trim().split(/\s+/).length : 0;
+    return {
+      picking,
+      dateLabel: nameOf(day)[1] + ', ' + day + ' Desember',
+      dateAria: 'Ganti tanggal, sekarang ' + nameOf(day)[1] + ' ' + day + ' Desember',
+      toggleDates: () => this.setState({ picking: !picking }),
+      question: day === today ? 'Bagaimana harimu?' : 'Bagaimana hari itu?',
+      dates: [17, 18, 19, 20, 21, 22, 23, 24].map((d) => {
+        const on = d === day;
+        const has = written.includes(d);
+        return { day: d, wd: nameOf(d)[0], on, written: has, free: !has, aria: nameOf(d)[1] + ' ' + d + ' Desember' + (has ? ', sudah ditulis' : ''), bg: on ? '#E9B44C' : 'transparent', ink: on ? '#1A1408' : '#F2F4EF', pick: () => this.setState({ day: d, picking: false }) };
+      }),
+      title,
+      typeTitle: (e) => edit({ title: e.target.value }),
+      text,
+      type: (e) => edit({ text: e.target.value }),
+      words: n + ' kata' + (day === today ? '' : ', ditulis ' + today + ' Des'),
+      moods: [['Berat', 'M8 16.800q4-4.500 8 0'], ['Lesu', 'M8.500 16q3.500-2.200 7 0'], ['Biasa', 'M8.500 15.200h7'], ['Baik', 'M8.500 14.500q3.500 2.800 7 0'], ['Senang', 'M8 13.800q4 5.500 8 0']].map(([label, d], k) => {
+        const on = k === mood;
+        return { label, d, on, bg: on ? '#E9B44C' : '#1C231F', line: on ? '#E9B44C' : 'rgba(255,255,255,.1)', ink: on ? '#1A1408' : '#B7C0B7', pick: () => edit({ mood: k }) };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

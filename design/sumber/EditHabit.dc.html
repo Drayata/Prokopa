@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Edit habit</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#0E1210}
+a{color:#F2F4EF;text-decoration:none}a:hover{color:#FFFFFF}
+button,input{font-family:inherit}
+input::placeholder{color:#8B968D}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #9BDB72;outline-offset:2px}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: linear-gradient(180deg, #1D2420 0%, #111613 46%, #0C100E 100%); color: #F2F4EF; font-family: 'Red Hat Display', system-ui, sans-serif">
+<div style="position: absolute; inset: 0; box-sizing: border-box; padding: 40px 20px 0; display: flex; flex-direction: column; gap: 18px">
+<header style="display: flex; align-items: center; justify-content: space-between">
+<sc-if value="{{ alone }}" hint-placeholder-val="{{ true }}"><a href="DaftarHabit.dc.html" aria-label="Tutup" style="width: 48px; height: 48px; box-sizing: border-box; border-radius: 50%; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.05); display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></a></sc-if><sc-if value="{{ inside }}" hint-placeholder-val="{{ false }}"><button onClick="{{ close }}" aria-label="Tutup" style="width: 48px; height: 48px; box-sizing: border-box; border-radius: 50%; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.05); padding: 0; color: #F2F4EF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></sc-if>
+<h1 style="margin: 0; font-size: 20px; line-height: 25px; font-weight: 600">Edit habit</h1>
+<button onClick="{{ openMenu }}" aria-label="Pilihan lain" style="width: 48px; height: 48px; box-sizing: border-box; padding: 0; border-radius: 50%; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.05); color: #F2F4EF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5.500" cy="12" r="1.800"></circle><circle cx="12" cy="12" r="1.800"></circle><circle cx="18.500" cy="12" r="1.800"></circle></svg></button>
+</header>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="nama" style="font-size: 14px; line-height: 18px; font-weight: 600">Nama habit</label>
+<input id="nama" type="text" value="{{ name }}" onChange="{{ typeName }}" placeholder="Misalnya, jalan kaki sore" style="height: 56px; box-sizing: border-box; border-radius: 18px; border: 1px solid rgba(255,255,255,.14); background: #1C231F; color: #F2F4EF; padding: 0 16px; font-size: 17px; font-weight: 500">
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<dc-import name="PilihKategori" compact="{{ true }}" icon="{{ picked }}" on-pick="{{ pickIcon }}" hint-size="350px,138px"></dc-import>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 14px; line-height: 18px; font-weight: 600">Ulangi setiap</span><span style="font-size: 13px; line-height: 18px; color: #A9B3AA">{{ dayCount }}</span></div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{ days }}" as="d" hint-placeholder-count="7">
+<button onClick="{{ d.pick }}" aria-pressed="{{ d.on }}" aria-label="{{ d.full }}" style="height: 48px; padding: 0; border-radius: 16px; border: 1px solid {{ d.line }}; background: {{ d.bg }}; color: {{ d.ink }}; font-size: 13px; font-weight: 600">{{ d.label }}</button>
+</sc-for>
+</div>
+</div>
+
+<sc-for list="{{ options }}" as="o" hint-placeholder-count="2">
+<div style="border-radius: 22px; border: 1px solid rgba(255,255,255,.08); background: #1C231F; padding: 0 14px 0 16px">
+<div style="height: 62px; display: flex; align-items: center; justify-content: space-between">
+<div style="display: flex; flex-direction: column"><span style="font-size: 15px; line-height: 20px; font-weight: 600">{{ o.label }}</span><span style="font-size: 13px; line-height: 18px; color: #A9B3AA">{{ o.status }}</span></div>
+<button onClick="{{ o.toggle }}" aria-pressed="{{ o.on }}" aria-label="{{ o.label }}" style="width: 56px; height: 44px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center"><span style="width: 50px; height: 28px; border-radius: 14px; background: {{ o.track }}; display: flex; align-items: center; justify-content: {{ o.side }}; padding: 0 3px; box-sizing: border-box"><span style="width: 22px; height: 22px; border-radius: 50%; background: #F2F4EF"></span></span></button>
+</div>
+<sc-if value="{{ o.on }}" hint-placeholder-val="{{ true }}">
+<div style="height: 64px; border-top: 1px solid rgba(255,255,255,.08); display: flex; align-items: center; justify-content: space-between">
+<span style="font-size: 15px; line-height: 20px; font-weight: 600">{{ o.field }}</span>
+<sc-if value="{{ o.isText }}" hint-placeholder-val="{{ false }}">
+<input type="text" aria-label="{{ o.label }}" value="{{ o.value }}" onChange="{{ o.type }}" placeholder="Misalnya, 8 gelas" style="width: 212px; height: 44px; box-sizing: border-box; border-radius: 14px; border: 1px solid rgba(255,255,255,.14); background: #111613; color: #F2F4EF; padding: 0 14px; font-size: 16px; font-weight: 600">
+</sc-if>
+<sc-if value="{{ o.isStep }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 8px">
+<button onClick="{{ o.less }}" aria-label="{{ o.lessAria }}" style="width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 1px solid rgba(255,255,255,.14); background: #2A332D; color: #F2F4EF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><path d="M5 12h14"></path></svg></button>
+<span style="width: 64px; text-align: center; font-size: 20px; line-height: 24px; font-weight: 700">{{ o.value }}</span>
+<button onClick="{{ o.more }}" aria-label="{{ o.moreAria }}" style="width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 1px solid rgba(255,255,255,.14); background: #2A332D; color: #F2F4EF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></button>
+</div>
+</sc-if>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{ alone }}" hint-placeholder-val="{{ true }}"><a href="DaftarHabit.dc.html" style="position: absolute; left: 20px; right: 20px; bottom: 28px; height: 60px; border-radius: 30px; background: #65A848; color: #0C100E; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700">Simpan perubahan</a></sc-if><sc-if value="{{ inside }}" hint-placeholder-val="{{ false }}"><button onClick="{{ save }}" disabled="{{ empty }}" style="position: absolute; left: 20px; right: 20px; bottom: 28px; height: 60px; border-radius: 30px; background: #65A848; color: #0C100E; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; border: 0; padding: 0; opacity: {{ saveFade }}">Simpan perubahan</button></sc-if>
+<sc-if value="{{ isMenu }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 6; background: rgba(6,9,7,.68); display: flex; align-items: flex-end">
+<section aria-label="Pilihan habit" style="flex: 1; min-width: 0; margin: 0 12px 12px; box-sizing: border-box; border-radius: 32px; border: 1px solid rgba(255,255,255,.16); background: #29332D; padding: 24px 16px 16px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 0 4px"><h2 style="margin: 0; font-size: 20px; line-height: 25px; font-weight: 700">{{ name }}</h2></div>
+<div style="border-radius: 22px; background: #1C231F; overflow: hidden">
+<button onClick="{{ archive }}" style="width: 100%; height: 76px; box-sizing: border-box; border: 0; border-top: 0 solid transparent; background: transparent; color: #F2F4EF; padding: 0 16px 0 14px; display: flex; align-items: center; gap: 12px; text-align: left"><span aria-hidden="true" style="flex: none; width: 44px; height: 44px; border-radius: 50%; background: #2F4A27; color: #B9E59B; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.500h16V20H4zM3 4h18v3.500H3zM9.500 11.500h5"></path></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; line-height: 20px; font-weight: 600">Arsipkan</span><span style="font-size: 13px; line-height: 18px; color: #A9B3AA">Berhenti dulu, riwayat tetap ada</span></span></button>
+<button onClick="{{ askDelete }}" style="width: 100%; height: 76px; box-sizing: border-box; border: 0; border-top: 1px solid rgba(255,255,255,.08); background: transparent; color: #F2F4EF; padding: 0 16px 0 14px; display: flex; align-items: center; gap: 12px; text-align: left"><span aria-hidden="true" style="flex: none; width: 44px; height: 44px; border-radius: 50%; background: #4A2521; color: #FFB4A8; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M9.500 7V4.500h5V7M6.500 7l1 13h9l1-13M10 11v5.500M14 11v5.500"></path></svg></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 16px; line-height: 20px; font-weight: 600">Hapus permanen</span><span style="font-size: 13px; line-height: 18px; color: #A9B3AA">Riwayatnya ikut hilang</span></span></button>
+</div>
+<button onClick="{{ closeMenu }}" style="height: 56px; padding: 0; border-radius: 28px; border: 1px solid rgba(255,255,255,.14); background: #1C231F; color: #F2F4EF; font-size: 15px; font-weight: 600">Batal</button>
+</section>
+</div>
+</sc-if>
+<sc-if value="{{ isConfirm }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 6; background: rgba(6,9,7,.68); display: flex; align-items: flex-end">
+<section aria-label="Konfirmasi hapus" style="flex: 1; min-width: 0; margin: 0 12px 12px; box-sizing: border-box; border-radius: 32px; border: 1px solid rgba(255,255,255,.16); background: #29332D; padding: 24px 16px 16px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 0 4px"><h2 style="margin: 0; font-size: 20px; line-height: 25px; font-weight: 700">Hapus {{ name }}?</h2><p style="margin: 0; font-size: 15px; line-height: 22px; color: #C3CBC3">Semua catatan habit ini ikut hilang dan tidak bisa dikembalikan.</p></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<button onClick="{{ closeMenu }}" style="height: 56px; padding: 0; border-radius: 28px; border: 1px solid rgba(255,255,255,.14); background: #1C231F; color: #F2F4EF; font-size: 15px; font-weight: 600">Batal</button>
+<button onClick="{{ remove }}" style="height: 56px; padding: 0; border-radius: 28px; border: 0; background: #C94438; color: #FFFFFF; font-size: 15px; font-weight: 700">Hapus</button>
+</div>
+</section>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"habit":{"editor":null},"onClose":{"editor":null},"onSave":{"editor":null},"onRemove":{"editor":null},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sheet: null, name: null, icon: null, hasTarget: null, target: null, days: [1, 1, 1, 1, 1, 1, 1], remind: false, remindAt: 1170 };
+  }
+  renderVals() {
+    const inside = !!this.props.onSave;
+    const h = this.props.habit ?? { name: 'Baca buku', target: '20 menit', icon: 'M2.500 9.500L12 5l9.500 4.500L12 14zM6.500 11.500V16c3 2.500 8 2.500 11 0v-4.500M21.500 9.500V15' };
+    const own = this.state;
+    const s = { ...own, hasTarget: own.hasTarget ?? !!h.target, target: own.target ?? h.target };
+    const name = own.name ?? h.name;
+    const look = (on) => on
+      ? { on, bg: '#36552B', line: '#7DBB5C', ink: '#F2F4EF' }
+      : { on, bg: '#1C231F', line: 'rgba(255,255,255,.1)', ink: '#A9B3AA' };
+    const knob = (on) => ({ on, track: on ? '#5C9A41' : '#59645C', side: on ? 'flex-end' : 'flex-start' });
+    const n = s.days.filter(Boolean).length;
+    const pad = (v) => String(v).padStart(2, '0');
+    const shift = (d) => () => this.setState({ remindAt: (s.remindAt + d + 1440) % 1440 });
+    const picked = s.icon ?? h.icon;
+    const leave = () => { this.setState({ sheet: null }); if (this.props.onRemove) this.props.onRemove(); };
+    return {
+      isMenu: s.sheet === 'menu', isConfirm: s.sheet === 'confirm',
+      openMenu: () => this.setState({ sheet: 'menu' }),
+      askDelete: () => this.setState({ sheet: 'confirm' }),
+      closeMenu: () => this.setState({ sheet: null }),
+      archive: leave, remove: leave,
+      alone: !inside, inside, empty: !name.trim(), saveFade: name.trim() ? 1 : 0.45,
+      close: () => this.props.onClose && this.props.onClose(),
+      save: () => this.props.onSave && this.props.onSave({ name: name.trim(), icon: picked, target: s.hasTarget ? s.target.trim() : '' }),
+      name,
+      typeName: (e) => this.setState({ name: e.target.value }),
+      picked,
+      pickIcon: (d) => this.setState({ icon: d }),
+      dayCount: n === 7 ? 'Setiap hari' : n + ' hari per minggu',
+      days: [['Sen', 'Senin'], ['Sel', 'Selasa'], ['Rab', 'Rabu'], ['Kam', 'Kamis'], ['Jum', 'Jumat'], ['Sab', 'Sabtu'], ['Min', 'Minggu']].map(([label, full], k) => ({ label, full, ...look(!!s.days[k]), pick: () => this.setState({ days: s.days.map((v, j) => (j === k ? (v ? 0 : 1) : v)) }) })),
+      options: [
+        {
+          label: 'Target per hari', status: s.hasTarget ? 'Aktif' : 'Tanpa target', ...knob(s.hasTarget),
+          toggle: () => this.setState({ hasTarget: !s.hasTarget }),
+          isText: true, isStep: false,
+          field: 'Jumlah', value: s.target,
+          type: (e) => this.setState({ target: e.target.value })
+        },
+        {
+          label: 'Pengingat', status: s.remind ? 'Aktif' : 'Mati', ...knob(s.remind),
+          toggle: () => this.setState({ remind: !s.remind }),
+          isText: false, isStep: true,
+          field: 'Jam', value: pad(Math.floor(s.remindAt / 60)) + '.' + pad(s.remindAt % 60),
+          lessAria: 'Pengingat 15 menit lebih awal', moreAria: 'Pengingat 15 menit lebih lambat',
+          less: shift(-15), more: shift(15)
+        }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
