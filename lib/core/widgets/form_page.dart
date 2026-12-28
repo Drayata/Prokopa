@@ -14,10 +14,16 @@ class FormPage extends StatelessWidget {
     required this.onSave,
     required this.children,
     this.action,
+    this.subtitle,
+    this.saveStyle,
   });
 
   final String title;
+  final String? subtitle;
   final String saveLabel;
+
+  /// Null memakai warna habit.
+  final ButtonStyle? saveStyle;
 
   /// Null membuat tombol simpan nonaktif.
   final VoidCallback? onSave;
@@ -26,6 +32,7 @@ class FormPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
     return AppScaffold(
       child: SafeArea(
         child: Column(
@@ -40,13 +47,25 @@ class FormPage extends StatelessWidget {
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                   Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        title,
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
+                    child: Column(
+                      children: [
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            title,
+                            textAlign: TextAlign.center,
+                            style: text.titleLarge,
+                          ),
+                        ),
+                        if (subtitle case final subtitle?)
+                          Text(
+                            subtitle,
+                            textAlign: TextAlign.center,
+                            style: text.bodyMedium!.copyWith(
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                   action ?? const SizedBox(width: CircleButton.size),
@@ -65,7 +84,11 @@ class FormPage extends StatelessWidget {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
-              child: FilledButton(onPressed: onSave, child: Text(saveLabel)),
+              child: FilledButton(
+                style: saveStyle,
+                onPressed: onSave,
+                child: Text(saveLabel),
+              ),
             ),
           ],
         ),

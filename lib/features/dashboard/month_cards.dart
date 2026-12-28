@@ -5,30 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/theme.dart';
 import '../../core/calendar_date.dart';
 import '../../core/date_format.dart';
+import '../../core/widgets/app_card.dart';
 import '../../core/widgets/stroke_icon.dart';
 import '../../domain/enums.dart';
 import '../../domain/habit_history.dart';
 import '../journal/mood_view.dart';
 import 'month_data.dart';
-
-class DashboardCard extends StatelessWidget {
-  const DashboardCard({super.key, required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.card,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.cardBorder),
-      ),
-      child: child,
-    );
-  }
-}
 
 class CalendarCard extends StatelessWidget {
   const CalendarCard({
@@ -56,7 +38,7 @@ class CalendarCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final small = text.labelSmall!.copyWith(color: AppColors.textMuted);
-    return DashboardCard(
+    return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
@@ -284,7 +266,7 @@ class MoodCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final average = data.averageMood?.label;
-    return DashboardCard(
+    return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 14,
@@ -395,7 +377,7 @@ class PerHabitCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return DashboardCard(
+    return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 14,

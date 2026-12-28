@@ -96,6 +96,13 @@ abstract final class AppColors {
   static const onSleep = Color(0xFF0F1A27);
   static const sleepCircle = Color(0xFF22354A);
   static const sleepIcon = Color(0xFFB4D0F0);
+  static const sleepBar = Color(0xFF54779F);
+  static const sleepBarSelected = Color(0xFFA9CBF2);
+  static const dialArc = Color(0xFF6E98CB);
+  static const dialTick = Color(0xFF66736A);
+  static const dialMoon = Color(0xFF1C2E42);
+  static const dialWake = Color(0xFFF6CF7C);
+  static const dialSun = Color(0xFF3A2A08);
   static const sleepTrack = Color(0xFF2C3631);
   static const sleepSelected = Color(0xFF2D4865);
   static const sleepSelectedBorder = Color(0xFF8DB4E2);
@@ -170,14 +177,7 @@ ThemeData buildTheme() {
       labelSmall: _text(12, 16, FontWeight.w400),
     ),
     filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(
-        minimumSize: const Size.fromHeight(60),
-        backgroundColor: AppColors.habit,
-        foregroundColor: AppColors.onHabit,
-        disabledBackgroundColor: AppColors.habit.withValues(alpha: 0.45),
-        disabledForegroundColor: AppColors.onHabit,
-        textStyle: _text(16, 20, FontWeight.w700),
-      ),
+      style: filledStyle(AppColors.habit, AppColors.onHabit),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
@@ -223,6 +223,17 @@ ThemeData buildTheme() {
     ),
   );
 }
+
+/// Tombol utama 60 dengan warna fiturnya.
+ButtonStyle filledStyle(Color background, Color foreground) =>
+    FilledButton.styleFrom(
+      minimumSize: const Size.fromHeight(60),
+      backgroundColor: background,
+      foregroundColor: foreground,
+      disabledBackgroundColor: background.withValues(alpha: 0.45),
+      disabledForegroundColor: foreground,
+      textStyle: _text(16, 20, FontWeight.w700),
+    );
 
 OutlineInputBorder fieldBorder(double radius, Color color) =>
     OutlineInputBorder(

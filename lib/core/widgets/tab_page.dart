@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
 
-/// Tab yang fiturnya belum dikerjakan: judul saja.
+/// Judul saja, dipakai saat data belum siap atau masih kosong.
 class TabPage extends StatelessWidget {
   const TabPage({super.key, required this.title});
 

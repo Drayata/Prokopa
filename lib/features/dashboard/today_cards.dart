@@ -315,7 +315,8 @@ class SleepCard extends ConsumerWidget {
     return _SmallCard(
       color: AppColors.card,
       border: AppColors.cardBorder,
-      onTap: () => context.go('/sleep'),
+      onTap: () =>
+          context.go(duration == null ? '/sleep/write/$today' : '/sleep'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

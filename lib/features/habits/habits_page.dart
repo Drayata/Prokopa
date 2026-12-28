@@ -9,6 +9,7 @@ import '../../core/save_guard.dart';
 import '../../core/widgets/add_button.dart';
 import '../../core/widgets/bottom_fade.dart';
 import '../../core/widgets/empty_state.dart';
+import '../../core/widgets/pair_switch.dart';
 import '../../core/widgets/stroke_icon.dart';
 import '../../core/widgets/tab_page.dart';
 import '../../data/providers.dart';
@@ -89,7 +90,13 @@ class _DayView extends ConsumerWidget {
       children: [
         TabHeader(title: 'Habit', note: formatWeekday(day.date)),
         const SizedBox(height: 14),
-        _DaySwitch(tab: tab, yesterdayHasGap: yesterdayHasGap, onTab: onTab),
+        PairSwitch(
+          labels: const ('Kemarin', 'Hari ini'),
+          isSecond: isToday,
+          firstDotLabel: yesterdayHasGap ? 'ada yang belum dicatat' : null,
+          onChanged: (second) =>
+              onTab(second ? HabitTab.today : HabitTab.yesterday),
+        ),
         const SizedBox(height: 14),
         if (day.rows.isEmpty)
           Padding(
@@ -144,107 +151,6 @@ class _DayView extends ConsumerWidget {
           ),
         ],
       ],
-    );
-  }
-}
-
-class _DaySwitch extends StatelessWidget {
-  const _DaySwitch({
-    required this.tab,
-    required this.yesterdayHasGap,
-    required this.onTab,
-  });
-
-  final HabitTab tab;
-  final bool yesterdayHasGap;
-  final ValueChanged<HabitTab> onTab;
-
-  @override
-  Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(26);
-    return Container(
-      height: 52,
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: AppColors.segment,
-        borderRadius: radius,
-        border: Border.all(color: AppColors.optionBorder),
-      ),
-      child: Stack(
-        children: [
-          AnimatedAlign(
-            alignment: tab == HabitTab.yesterday
-                ? Alignment.centerLeft
-                : Alignment.centerRight,
-            duration: motionDuration(context),
-            curve: Curves.easeOutCubic,
-            child: FractionallySizedBox(
-              widthFactor: 0.5,
-              heightFactor: 1,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: AppColors.tabSelected,
-                  borderRadius: radius,
-                ),
-              ),
-            ),
-          ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _segment(context, HabitTab.yesterday, 'Kemarin'),
-              _segment(context, HabitTab.today, 'Hari ini'),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _segment(BuildContext context, HabitTab value, String label) {
-    final selected = tab == value;
-    final hasDot = value == HabitTab.yesterday && yesterdayHasGap;
-    return Expanded(
-      child: Semantics(
-        label: hasDot ? '$label, ada yang belum dicatat' : label,
-        button: true,
-        selected: selected,
-        onTap: () => onTab(value),
-        excludeSemantics: true,
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            customBorder: const StadiumBorder(),
-            onTap: () => onTab(value),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              spacing: 7,
-              children: [
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.labelLarge!.copyWith(
-                      color: selected ? AppColors.text : AppColors.navIcon,
-                    ),
-                  ),
-                ),
-                if (hasDot)
-                  const SizedBox.square(
-                    dimension: 8,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: AppColors.habitDot,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

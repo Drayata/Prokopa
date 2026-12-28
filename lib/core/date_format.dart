@@ -17,6 +17,17 @@ String formatShortWeekday(CalendarDate date) => _format('EEE', date);
 /// Contoh: "21.40".
 String formatTime(DateTime time) => DateFormat('HH.mm').format(time);
 
+/// Contoh: "18–24 Desember", atau "25 Nov – 24 Des" kalau beda bulan.
+String formatDayRange(CalendarDate from, CalendarDate to) =>
+    from.firstOfMonth == to.firstOfMonth
+    ? '${from.day}–${formatDay(to)}'
+    : '${formatShortDay(from)} – ${formatShortDay(to)}';
+
+/// Menit sejak pukul 00.00. Contoh: "06.25".
+String formatClock(int minutes) =>
+    '${(minutes ~/ 60).toString().padLeft(2, '0')}.'
+    '${(minutes % 60).toString().padLeft(2, '0')}';
+
 /// Contoh: "Desember 2026".
 String formatMonth(CalendarDate date) => _format('MMMM y', date);
 

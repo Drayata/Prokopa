@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/calendar_date.dart';
-import '../core/widgets/tab_page.dart';
 import '../features/dashboard/dashboard_page.dart';
 import '../features/habits/create_habit_page.dart';
 import '../features/habits/edit_habit_page.dart';
@@ -10,6 +9,8 @@ import '../features/habits/habits_page.dart';
 import '../features/journal/journal_editor_page.dart';
 import '../features/journal/journal_page.dart';
 import '../features/journal/journal_read_page.dart';
+import '../features/sleep/sleep_editor_page.dart';
+import '../features/sleep/sleep_page.dart';
 import 'main_shell.dart';
 
 GoRouter createRouter() {
@@ -56,7 +57,13 @@ GoRouter createRouter() {
               ],
             ),
           ]),
-          _tab('/sleep', const TabPage(title: 'Tidur')),
+          _tab('/sleep', const SleepPage(), [
+            GoRoute(
+              path: 'write/:date',
+              parentNavigatorKey: rootKey,
+              builder: (context, state) => SleepEditorPage(date: _date(state)),
+            ),
+          ]),
         ],
       ),
     ],

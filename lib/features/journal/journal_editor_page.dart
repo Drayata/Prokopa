@@ -205,13 +205,9 @@ class _JournalEditorPageState extends ConsumerState<JournalEditorPage> {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
                     child: FilledButton(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.journal,
-                        foregroundColor: AppColors.onJournal,
-                        disabledBackgroundColor: AppColors.journal.withValues(
-                          alpha: 0.45,
-                        ),
-                        disabledForegroundColor: AppColors.onJournal,
+                      style: filledStyle(
+                        AppColors.journal,
+                        AppColors.onJournal,
                       ),
                       onPressed:
                           !_loaded || _saving || !canStore || _content.isEmpty
