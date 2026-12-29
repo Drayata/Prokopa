@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gunung, matahari, dan jalan dari kartu Dashboard. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#F6CF7C"
+        android:fillAlpha="0.28"
+        android:pathData="M54,27a20,20 0,1 0,0 40a20,20 0,0 0,0 -40z" />
+    <path
+        android:fillColor="#FBDD98"
+        android:pathData="M54,34.5a12.5,12.5 0,1 0,0 25a12.5,12.5 0,0 0,0 -25z" />
+    <path
+        android:fillColor="#5B7466"
+        android:pathData="M0,74L14,62L31,46L45,56L54,51L63,56L78,44L94,60L108,72V108H0z" />
+    <path
+        android:fillColor="#2B4133"
+        android:pathData="M0,75C20,66 38,67 54,72C72,77 92,74 108,69V108H0z" />
+    <path
+        android:fillColor="#C9B67F"
+        android:pathData="M50,70.9C54,75.5 65,77 60,82C54,88 36,91 38,108H70C66,99 77,91 74.5,83.5C72.5,77 60,76 53,71.8z" />
+</vector>

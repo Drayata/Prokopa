@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="background">#111613</color>
+    <color name="launcher_sky">#3D5650</color>
 </resources>
