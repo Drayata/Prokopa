@@ -9,17 +9,19 @@ import '../features/habits/habits_page.dart';
 import '../features/journal/journal_editor_page.dart';
 import '../features/journal/journal_page.dart';
 import '../features/journal/journal_read_page.dart';
+import '../features/onboarding/start_page.dart';
 import '../features/settings/settings_page.dart';
 import '../features/sleep/sleep_editor_page.dart';
 import '../features/sleep/sleep_page.dart';
 import 'main_shell.dart';
 
-GoRouter createRouter() {
+GoRouter createRouter({required String initialLocation}) {
   final rootKey = GlobalKey<NavigatorState>();
   return GoRouter(
     navigatorKey: rootKey,
-    initialLocation: '/dashboard',
+    initialLocation: initialLocation,
     routes: [
+      GoRoute(path: '/start', builder: (context, state) => const StartPage()),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => MainShell(shell: shell),
         branches: [

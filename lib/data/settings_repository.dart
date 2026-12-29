@@ -26,6 +26,17 @@ class SettingsRepository {
           .map((row) => row.value)
           .watchSingleOrNull();
 
+  /// True kalau layar Mulai belum dilewati dan HP ini belum punya data apa pun.
+  Future<bool> isFirstRun() => _db
+      .customSelect(
+        'SELECT NOT EXISTS (SELECT 1 FROM settings) '
+        'AND NOT EXISTS (SELECT 1 FROM habits) '
+        'AND NOT EXISTS (SELECT 1 FROM journals) '
+        'AND NOT EXISTS (SELECT 1 FROM sleeps) AS first_run',
+      )
+      .map((row) => row.read<bool>('first_run'))
+      .getSingle();
+
   Future<void> set(SettingKey key, String value) => _db
       .into(_db.settings)
       .insertOnConflictUpdate(Setting(key: key.column, value: value));

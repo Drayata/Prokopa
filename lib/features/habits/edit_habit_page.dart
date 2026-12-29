@@ -11,6 +11,8 @@ import '../../core/widgets/menu_row.dart';
 import '../../core/widgets/stroke_icon.dart';
 import '../../data/habit_repository.dart';
 import '../../data/providers.dart';
+import '../../data/reminder_notifications.dart';
+import '../../data/reminder_sync.dart';
 import '../../domain/habit_history.dart';
 import 'habit_fields.dart';
 
@@ -36,6 +38,8 @@ class _EditHabitPageState extends ConsumerState<EditHabitPage> {
   late var _category = _initial.habit.category;
   late var _weekdays =
       _initial.history.weekdaysOn(ref.read(todayProvider)) ?? everyDay;
+  late var _hasReminder = _initial.habit.reminderMinutes != null;
+  late var _reminder = _initial.habit.reminderMinutes ?? 19 * 60 + 30;
   var _saving = false;
 
   @override
@@ -64,10 +68,24 @@ class _EditHabitPageState extends ConsumerState<EditHabitPage> {
       name: _name.text,
       category: _category,
       target: _hasTarget ? _target.text : null,
-      reminderMinutes: _initial.habit.reminderMinutes,
+      reminderMinutes: _hasReminder ? _reminder : null,
       weekdays: _weekdays,
     ),
   );
+
+  Future<void> _enableReminder(bool enabled) async {
+    setState(() => _hasReminder = enabled);
+    if (!enabled) return;
+    final messenger = ScaffoldMessenger.of(context);
+    if (await ref.read(reminderNotificationsProvider).requestPermission()) {
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _hasReminder = false);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(content: Text(reminderPermissionDenied)));
+  }
 
   Future<void> _openMenu() async {
     final action = await showAppSheet<_MenuAction>(
@@ -127,6 +145,12 @@ class _EditHabitPageState extends ConsumerState<EditHabitPage> {
             enabled: _hasTarget,
             controller: _target,
             onEnabled: (enabled) => setState(() => _hasTarget = enabled),
+          ),
+          ReminderField(
+            enabled: _hasReminder,
+            minutes: _reminder,
+            onEnabled: _enableReminder,
+            onChanged: (minutes) => setState(() => _reminder = minutes),
           ),
         ],
       ),

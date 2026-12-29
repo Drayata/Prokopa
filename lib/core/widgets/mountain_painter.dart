@@ -2,7 +2,7 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/widgets/stroke_icon.dart';
+import 'stroke_icon.dart';
 
 // Gambar dari `design/sumber/Main.dc.html`, viewBox 312 × 184. Warnanya bagian
 // dari ilustrasi, bukan warna tema.

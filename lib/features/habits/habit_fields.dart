@@ -1,12 +1,15 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
+import '../../core/date_format.dart';
+import '../../core/text_limit.dart';
+import '../../core/time_picker.dart';
 import '../../core/widgets/choice_tile.dart';
 import '../../core/widgets/form_page.dart';
 import '../../core/widgets/stroke_icon.dart';
 import '../../domain/enums.dart';
 import '../../domain/habit_history.dart';
+import '../../domain/sleep.dart' show minutesPerDay;
 import 'category_view.dart';
 
 class HabitNameField extends StatelessWidget {
@@ -24,13 +27,7 @@ class HabitNameField extends StatelessWidget {
           controller: controller,
           textCapitalization: TextCapitalization.sentences,
           textInputAction: TextInputAction.done,
-          // Dihitung per kode Unicode, sama seperti batas di database.
-          inputFormatters: [
-            TextInputFormatter.withFunction(
-              (before, after) =>
-                  after.text.runes.length > habitNameMaxLength ? before : after,
-            ),
-          ],
+          inputFormatters: [limitRunes(habitNameMaxLength)],
           style: Theme.of(context).textTheme.bodyLarge!
               .copyWith(fontWeight: FontWeight.w500),
           decoration: const InputDecoration(
@@ -171,17 +168,23 @@ class WeekdayPicker extends StatelessWidget {
   }
 }
 
-class TargetField extends StatelessWidget {
-  const TargetField({
-    super.key,
+/// Kartu dengan sakelar. Isiannya tampil hanya saat menyala.
+class _OptionCard extends StatelessWidget {
+  const _OptionCard({
+    required this.title,
+    required this.offLabel,
     required this.enabled,
-    required this.controller,
     required this.onEnabled,
+    required this.fieldLabel,
+    required this.field,
   });
 
+  final String title;
+  final String offLabel;
   final bool enabled;
-  final TextEditingController controller;
   final ValueChanged<bool> onEnabled;
+  final String fieldLabel;
+  final Widget field;
 
   @override
   Widget build(BuildContext context) {
@@ -204,9 +207,9 @@ class TargetField extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Target per hari', style: text.titleSmall),
+                        Text(title, style: text.titleSmall),
                         Text(
-                          enabled ? 'Aktif' : 'Tanpa target',
+                          enabled ? 'Aktif' : offLabel,
                           style: text.bodyMedium!.copyWith(
                             color: AppColors.textMuted,
                           ),
@@ -226,37 +229,11 @@ class TargetField extends StatelessWidget {
               child: Row(
                 spacing: 16,
                 children: [
-                  Text('Jumlah', style: text.titleSmall),
+                  Text(fieldLabel, style: text.titleSmall),
                   Expanded(
                     child: Align(
                       alignment: Alignment.centerRight,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 212),
-                        child: Semantics(
-                          label: 'Target per hari',
-                          child: TextField(
-                            controller: controller,
-                            style: text.titleMedium,
-                            decoration: InputDecoration(
-                              hintText: 'Misalnya, 8 gelas',
-                              isDense: true,
-                              fillColor: AppColors.field,
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 12,
-                              ),
-                              enabledBorder: fieldBorder(
-                                AppRadius.smallField,
-                                AppColors.buttonBorder,
-                              ),
-                              focusedBorder: fieldBorder(
-                                AppRadius.smallField,
-                                AppColors.habitSelectedBorder,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
+                      child: field,
                     ),
                   ),
                 ],
@@ -267,4 +244,140 @@ class TargetField extends StatelessWidget {
       ),
     );
   }
+}
+
+class TargetField extends StatelessWidget {
+  const TargetField({
+    super.key,
+    required this.enabled,
+    required this.controller,
+    required this.onEnabled,
+  });
+
+  final bool enabled;
+  final TextEditingController controller;
+  final ValueChanged<bool> onEnabled;
+
+  @override
+  Widget build(BuildContext context) {
+    return _OptionCard(
+      title: 'Target per hari',
+      offLabel: 'Tanpa target',
+      enabled: enabled,
+      onEnabled: onEnabled,
+      fieldLabel: 'Jumlah',
+      field: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 212),
+        child: Semantics(
+          label: 'Target per hari',
+          child: TextField(
+            controller: controller,
+            style: Theme.of(context).textTheme.titleMedium,
+            decoration: InputDecoration(
+              hintText: 'Misalnya, 8 gelas',
+              isDense: true,
+              fillColor: AppColors.field,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 12,
+              ),
+              enabledBorder: fieldBorder(
+                AppRadius.smallField,
+                AppColors.buttonBorder,
+              ),
+              focusedBorder: fieldBorder(
+                AppRadius.smallField,
+                AppColors.habitSelectedBorder,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+const _reminderStep = 15;
+
+/// Jam pengingat per 15 menit. Mengetuk jamnya membuka pemilih waktu.
+class ReminderField extends StatelessWidget {
+  const ReminderField({
+    super.key,
+    required this.enabled,
+    required this.minutes,
+    required this.onEnabled,
+    required this.onChanged,
+  });
+
+  final bool enabled;
+  final int minutes;
+  final ValueChanged<bool> onEnabled;
+  final ValueChanged<int> onChanged;
+
+  Future<void> _pick(BuildContext context) async {
+    final picked = await pickTime(
+      context,
+      label: 'Pengingat',
+      minutes: minutes,
+    );
+    if (picked == null) return;
+    onChanged((picked / _reminderStep).round() * _reminderStep % minutesPerDay);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return _OptionCard(
+      title: 'Pengingat',
+      offLabel: 'Mati',
+      enabled: enabled,
+      onEnabled: onEnabled,
+      fieldLabel: 'Jam',
+      field: Row(
+        mainAxisAlignment: MainAxisAlignment.end,
+        spacing: 8,
+        children: [
+          _step(AppIcons.minus, 'lebih awal', -_reminderStep),
+          Flexible(
+            child: Semantics(
+              label: 'Jam pengingat ${formatClock(minutes)}',
+              button: true,
+              onTap: () => _pick(context),
+              excludeSemantics: true,
+              child: Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(AppRadius.smallField),
+                  onTap: () => _pick(context),
+                  child: SizedBox(
+                    width: 64,
+                    height: 44,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        formatClock(minutes),
+                        style: Theme.of(context).textTheme.titleLarge!
+                            .copyWith(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          _step(AppIcons.plus, 'lebih lambat', _reminderStep),
+        ],
+      ),
+    );
+  }
+
+  Widget _step(String icon, String direction, int change) => IconButton(
+    tooltip: 'Pengingat 15 menit $direction',
+    style: IconButton.styleFrom(
+      fixedSize: const Size.square(44),
+      backgroundColor: AppColors.smallButton,
+      side: const BorderSide(color: AppColors.buttonBorder),
+    ),
+    onPressed: () => onChanged((minutes + change) % minutesPerDay),
+    icon: StrokeIcon(icon, color: AppColors.text, size: 18, strokeWidth: 2.2),
+  );
 }

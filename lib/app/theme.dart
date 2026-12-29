@@ -126,6 +126,7 @@ abstract final class AppRadius {
   static const dayButton = 16.0;
   static const dayCell = 10.0;
   static const sheet = 32.0;
+  static const startImage = 44.0;
 }
 
 /// Kalimat pendek di tampilan kosong dan lembar konfirmasi.
@@ -143,6 +144,8 @@ ThemeData buildTheme() {
     colorScheme: const ColorScheme.dark(
       primary: AppColors.habit,
       onPrimary: AppColors.onHabit,
+      primaryContainer: AppColors.habitSelected,
+      onPrimaryContainer: AppColors.text,
       secondary: AppColors.journal,
       onSecondary: AppColors.onJournal,
       tertiary: AppColors.sleep,
@@ -160,6 +163,12 @@ ThemeData buildTheme() {
       // Nama aplikasi di layar Mulai
       displayLarge: _text(40, 46, FontWeight.w700),
       // Angka besar
+      // Nama aplikasi di layar Mulai
+      displayMedium: _text(
+        40,
+        46,
+        FontWeight.w700,
+      ).copyWith(letterSpacing: -0.5),
       headlineLarge: _text(30, 36, FontWeight.w700),
       // Judul halaman tab
       headlineMedium: _text(26, 32, FontWeight.w700),

@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,6 +6,7 @@ import '../../core/calendar_date.dart';
 import '../../core/clock.dart';
 import '../../core/date_format.dart';
 import '../../core/save_guard.dart';
+import '../../core/text_limit.dart';
 import '../../core/widgets/app_scaffold.dart';
 import '../../core/widgets/app_sheet.dart';
 import '../../core/widgets/circle_button.dart';
@@ -16,6 +16,8 @@ import '../../core/widgets/stroke_icon.dart';
 import '../../data/backup_format.dart';
 import '../../data/database.dart';
 import '../../data/providers.dart';
+import '../../data/reminder_notifications.dart';
+import '../../data/reminder_sync.dart';
 import '../../data/settings_repository.dart';
 
 final _archivedHabitsProvider = Provider.autoDispose<List<Habit>>(
@@ -188,14 +190,7 @@ class _NameCardState extends ConsumerState<_NameCard> {
                 textCapitalization: TextCapitalization.words,
                 textInputAction: TextInputAction.done,
                 onTapOutside: (_) => _focus.unfocus(),
-                inputFormatters: [
-                  TextInputFormatter.withFunction(
-                    (before, after) =>
-                        after.text.runes.length > userNameMaxLength
-                        ? before
-                        : after,
-                  ),
-                ],
+                inputFormatters: [limitRunes(userNameMaxLength)],
                 style: Theme.of(context).textTheme.titleMedium,
                 decoration: InputDecoration(
                   hintText: 'Tulis namamu',
@@ -379,14 +374,15 @@ class _DataCardState extends ConsumerState<_DataCard> {
   var _busy = false;
   CalendarDate? _restoredOn;
 
-  /// Menjalankan [action] dan menampilkan pesan kalau gagal.
-  Future<void> _run(Future<void> Function() action, String failure) async {
+  /// Menjalankan [action] dan menampilkan pesan yang dikembalikannya, atau
+  /// pesan kegagalan.
+  Future<void> _run(Future<String?> Function() action, String failure) async {
     if (_busy) return;
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _busy = true);
     String? message;
     try {
-      await action();
+      message = await action();
     } on BackupException catch (error) {
       message = error.message;
     } catch (_) {
@@ -425,6 +421,7 @@ class _DataCardState extends ConsumerState<_DataCard> {
       if (await files.save(backup.fileName, backup.bytes)) {
         await settings.set(SettingKey.lastExportOn, '$today');
       }
+      return null;
     }, 'Backup gagal disimpan. Coba lagi.');
   }
 
@@ -441,12 +438,16 @@ class _DataCardState extends ConsumerState<_DataCard> {
     if (!mounted || !confirmed) return;
     final files = ref.read(backupFilesProvider);
     final backups = ref.read(backupRepositoryProvider);
+    final notifications = ref.read(reminderNotificationsProvider);
     final today = ref.read(todayProvider);
     await _run(() async {
       final bytes = await files.pick();
-      if (bytes == null) return;
-      await backups.restore(bytes);
+      if (bytes == null) return null;
+      final hasReminder = await backups.restore(bytes);
       _restoredOn = today;
+      return !hasReminder || await notifications.requestPermission()
+          ? null
+          : 'Data sudah dipulihkan. $reminderPermissionDenied';
     }, 'File tidak bisa dibuka. Datamu tidak berubah.');
   }
 

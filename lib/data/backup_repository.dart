@@ -29,7 +29,9 @@ class BackupRepository {
 
   /// Mengganti semua data dengan isi file. Kalau melempar [BackupException],
   /// data lama tidak berubah. Draf jurnal dibiarkan.
-  Future<void> restore(List<int> bytes) async {
+  ///
+  /// True kalau isi file punya pengingat yang aktif.
+  Future<bool> restore(List<int> bytes) async {
     final data = decodeBackup(bytes);
     try {
       await _db.transaction(() async {
@@ -61,6 +63,9 @@ class BackupRepository {
       // Pesan SQLite memuat isi jurnal, jadi penyebabnya tidak diteruskan.
       throw BackupException.restoreFailed;
     }
+    return data.habits.any(
+      (habit) => habit.reminderMinutes != null && habit.archivedOn == null,
+    );
   }
 
   Future<BackupData> _read() async => (

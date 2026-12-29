@@ -6,6 +6,7 @@ import '../../core/calendar_date.dart';
 import '../../core/clock.dart';
 import '../../core/date_format.dart';
 import '../../core/save_guard.dart';
+import '../../core/time_picker.dart';
 import '../../core/widgets/form_page.dart';
 import '../../core/widgets/pair_switch.dart';
 import '../../data/database.dart';
@@ -172,24 +173,17 @@ class _TimeCard extends StatelessWidget {
   final ValueChanged<int> onChanged;
 
   Future<void> _pick(BuildContext context) async {
-    final theme = Theme.of(context);
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60),
-      helpText: label,
-      builder: (context, child) => Theme(
-        data: theme.copyWith(
-          colorScheme: theme.colorScheme.copyWith(
-            primary: AppColors.sleep,
-            onPrimary: AppColors.onSleep,
-            primaryContainer: AppColors.sleepSelected,
-            onPrimaryContainer: AppColors.text,
-          ),
-        ),
-        child: child!,
+    final picked = await pickTime(
+      context,
+      label: label,
+      minutes: minutes,
+      colors: Theme.of(context).colorScheme.copyWith(
+        primary: AppColors.sleep,
+        onPrimary: AppColors.onSleep,
+        primaryContainer: AppColors.sleepSelected,
       ),
     );
-    if (picked != null) onChanged(picked.hour * 60 + picked.minute);
+    if (picked != null) onChanged(picked);
   }
 
   @override

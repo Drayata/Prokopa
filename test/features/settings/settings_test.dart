@@ -38,6 +38,7 @@ void main() {
   late AppDatabase db;
   late TestClock clock;
   late _FakeFiles files;
+  late FakeNotifications notifications;
   late HabitRepository habits;
 
   setUp(() {
@@ -53,6 +54,7 @@ void main() {
     addTearDown(db.close);
     clock = TestClock();
     files = _FakeFiles();
+    notifications = FakeNotifications();
     habits = HabitRepository(db, () => clock.now);
   });
 
@@ -60,7 +62,14 @@ void main() {
     WidgetTester tester, {
     Size size = const Size(390, 844),
   }) async {
-    await pumpApp(tester, database: db, clock: clock, size: size, files: files);
+    await pumpApp(
+      tester,
+      database: db,
+      clock: clock,
+      size: size,
+      files: files,
+      notifications: notifications,
+    );
     await tester.tap(find.byTooltip('Pengaturan'));
     await tester.pumpAndSettle();
   }
@@ -164,6 +173,27 @@ void main() {
     expect(find.text('Dipulihkan hari ini, 24 Desember'), findsOneWidget);
     expect(find.text('Sari'), findsOneWidget);
     expect((await db.select(db.habits).get()).single.name, 'Dari backup');
+  });
+
+  testWidgets('impor yang membawa pengingat meminta izin', (tester) async {
+    final id = await habits.create(name: 'Lari', category: HabitCategory.sport);
+    await habits.update(
+      id,
+      name: 'Lari',
+      category: HabitCategory.sport,
+      target: null,
+      reminderMinutes: 390,
+      weekdays: 127,
+    );
+    files.toPick = (await BackupRepository(db, () => clock.now).export()).bytes;
+    await habits.delete(id);
+    notifications.granted = false;
+    await open(tester);
+    await tap(tester, 'Impor data');
+    await tap(tester, 'Pilih file');
+    expect(notifications.requests, 1);
+    expect(notifications.scheduled, hasLength(7));
+    expect(find.textContaining('Data sudah dipulihkan.'), findsOneWidget);
   });
 
   testWidgets('file yang ditolak memberi pesan dan data tetap', (tester) async {

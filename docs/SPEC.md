@@ -242,10 +242,17 @@ Contoh rata-rata: 23.40–06.10, 00.20–07.20, 00.10–08.00, 23.00–06.00, 23
 ## 10. Pengingat
 
 - Hanya per habit, pada hari yang terjadwal, dengan jam yang dipilih per 15 menit.
+- Mengetuk jamnya membuka pemilih waktu, hasilnya dibulatkan ke 15 menit.
+- Pengingat tetap muncul walau habitnya sudah dicentang hari itu.
+- Izin juga diminta setelah impor kalau isinya punya pengingat aktif.
 - Izin notifikasi diminta saat pengingat pertama dinyalakan. Kalau ditolak, sakelar kembali mati dan muncul penjelasan singkat.
 - Jadwal inexact, jadi bisa terlambat beberapa menit. Tidak perlu izin alarm tepat waktu.
 - Isi: nama habit saja, misalnya "Waktunya Meditasi pagi".
 - Jadwalkan ulang setelah HP dinyalakan ulang, zona waktu berubah, habit diedit, diarsipkan, dipulihkan, dihapus, atau setelah impor.
+
+### Layar Mulai
+
+Tampil hanya di HP yang belum punya data apa pun dan belum melewatinya. Nama boleh dikosongkan. "Buat habit pertama" membuka Habit baru, "Nanti saja" membuka Dashboard.
 
 ## 11. Belum dikerjakan di v1
 

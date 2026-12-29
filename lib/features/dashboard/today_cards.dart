@@ -10,6 +10,7 @@ import '../../core/date_format.dart';
 import '../../core/motion.dart';
 import '../../core/save_guard.dart';
 import '../../core/widgets/circle_button.dart';
+import '../../core/widgets/mountain_painter.dart';
 import '../../core/widgets/name_avatar.dart';
 import '../../core/widgets/stroke_icon.dart';
 import '../../data/providers.dart';
@@ -19,7 +20,6 @@ import '../habits/habit_day.dart';
 import '../journal/mood_view.dart';
 import '../sleep/sleep_data.dart';
 import 'greeting.dart';
-import 'mountain_painter.dart';
 
 class DashboardHeader extends ConsumerWidget {
   const DashboardHeader({super.key});

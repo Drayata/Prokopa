@@ -242,7 +242,7 @@ void main() {
       await tester.pump();
     }
     expect(find.text('3 hari per minggu'), findsOneWidget);
-    await tester.tap(find.byType(Switch));
+    await tester.tap(find.byType(Switch).first);
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, '10 menit');
     await tester.tap(find.text('Simpan perubahan'));
